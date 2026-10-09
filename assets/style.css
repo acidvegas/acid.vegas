@@ -1,0 +1,23 @@
+@font-face{font-family:'Writers';src:url('fonts/writers_original.woff2') format('woff2'),url('fonts/writers_original.ttf') format('truetype');font-display:swap;}
+@font-face{font-family:'Sprayerz';src:url('fonts/sprayerz.woff2') format('woff2'),url('fonts/SprayerzDEMO-B85.ttf') format('truetype');font-display:swap;}
+a{color:#8dc}
+a:hover{color:#8cd}
+html{overflow-x:hidden;}
+body{background-color:#111;color:#fff;font-family:monospace;margin:0;padding:0 15px;box-sizing:border-box;}
+a.banner-title{text-decoration:none;color:#fff;display:block;}
+a.banner-title:hover{color:#fff;}
+.banner-title{color:#fff;margin:0;padding-top:4em;margin-bottom:0;}
+.banner-title .main{font-family:'Writers',cursive;font-size:7rem;display:block;line-height:1.1;text-transform:uppercase;font-weight:bold;-webkit-text-stroke:2px #fff;margin:0;padding:0;}
+.banner-title .sub{font-family:'Sprayerz',cursive;font-size:2rem;display:block;margin-top:-1.2em;line-height:1.2;white-space:pre;}
+@media(max-width:600px){.banner-title .main{font-size:3.2rem;}.banner-title .sub{font-size:1.1rem;}}
+img{max-width:100%;height:auto;}
+table{max-width:100%;}
+center{padding:0 5px;}
+.nav{font-family:'Sprayerz',cursive;font-size:2.2rem;margin-top:0;}
+.nav a{color:#fff;text-decoration:none;margin:0;}
+.nav a:hover{color:#fff;}
+.nav .nav-x{color:#fff;margin:0 0.2em;font-size:0.6em;}
+@media(max-width:600px){
+	body{padding:0 10px;}
+	.nav{font-size:1rem;}
+}
