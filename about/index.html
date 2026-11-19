@@ -20,7 +20,12 @@
 <meta name="twitter:image" content="https://acid.vegas/assets/avatar.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="acidvegas">
+<meta name="theme-color" content="#111111">
 <link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/sprayerz.woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
 	.avatar{width:300px;height:300px;margin-top:1em;border-radius:50%;border:1px solid #333;}
@@ -31,10 +36,6 @@
 	@media(max-width:600px){.tagline{font-size:1rem;}}
 	.bio .quote{text-align:center;font-style:italic;color:#8dc;}
 	.bio .quote span{font-style:normal;color:#666;font-size:0.85em;}
-	.bio .shh{display:block;margin:1em auto;width:200px;height:auto;-webkit-mask-image:radial-gradient(ellipse at center,#000 45%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 45%,transparent 72%);}
-	.bio .logo{display:block;margin:1em auto;width:200px;height:auto;image-rendering:pixelated;}
-	.bio .htp{display:block;margin:1em auto;width:400px;max-width:100%;height:auto;-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 75%);}
-	.bio .satellite{display:block;margin:1em auto;max-width:100%;height:auto;}
 	.redact{word-break:break-all;}
 	.bio{max-width:650px;margin:1.5em auto;text-align:left;line-height:1.7;padding:0 15px;box-sizing:border-box;}
 </style>
@@ -52,15 +53,10 @@
 	<p>My name is ██████ ███████, but I operate under the pseudonym "acidvegas" and I am a hacker &amp; researcher with a sleep schedule that would concern most medical professionals. It's a blessing and a curse to wield a curiosity-driven insomnia that keeps me hungry for knowledge and innovation, but at the cost of fighting sleep at 3 AM because there is always so much more work to do.</p>
 	<p class="quote">"If you're bored then you're boring."<br><span>- Harvey Danger, Flagpole Sitta</span></p>
 	<p>My research centers on large-scale reconnaissance &amp; big data. I've always been inspired by <a href="https://www.caida.org/" target="_blank" rel="noopener">CAIDA</a> &amp; their approach to macroscopic internet measurement, studying the internet as a whole rather than one target at a time. That's the idea behind my homelab, a server rack running an Elasticsearch cluster fed 24/7 by data pipelines scoping out the entire internet, from distributed scanning to BGP monitoring &amp; DNS. The questions most people write off as too complex to answer are exactly the ones I want to solve. That comes down to data science, correlating relationships across massive datasets &amp; digging through historical data to see how things change over time.</p>
-	<img class="satellite" src="../assets/satellite.jpg" alt="satellite" width="564" height="252">
 	<p>A story I like to bring up a lot: in 2020, an artist named Simon Weckert loaded <a href="https://www.businessinsider.com/google-maps-traffic-jam-99-smartphones-wagon-2020-2" target="_blank" rel="noopener">99 smartphones into a wagon</a> &amp; walked it down empty streets in Berlin. Google Maps saw 99 "cars" crawling along, reported a traffic jam that didn't exist &amp; rerouted real drivers around it. Nobody at Google ever sat in a meeting asking "what if some guy pulls a wagon full of phones down the street?" Their own response said it best: "we haven't quite cracked traveling by wagon." That is exactly how my brain works. I look at everything as a challenge &amp; go hunting for the overlooked vectors nobody thought to plan for, whether that's on a pentest or while mapping the entire internet. Sometimes the best way to make a point is to be the guy with the wagon.</p>
-	<img class="htp" src="../assets/hacktheplanet.jpg" alt="Hack the Planet" width="400" height="243">
 	<p>I've spent over 15 years in the security industry, working for well-respected industry leaders in the cyber security space. I own a private research firm, &amp; alongside that I've done independent contracting, consulting &amp; intelligence work, most of it under NDA involving <span class="redact">███████████████████████</span> the <span class="redact">██████████████████</span> and for <span class="redact">███████████████████</span> working with <span class="redact">████████████████████████</span> regarding <span class="redact">██████████████████████</span> under the <span class="redact">██████████████</span>.</p>
-	<img class="shh" src="../assets/intelbroker.webp" alt="Shh!" width="200" height="203">
-	<p><a href="https://supernets.org/" target="_blank" rel="noopener">SuperNETs</a> is an underground IRC network I've run since 2015, built around free speech, privacy &amp; shenanigans. No bans, no rules, no moderation, which makes it a hostile environment &amp; at times a bit of a "controversial" presence on the internet. IRC is the wild west of social networking &amp; without the chaos it's no fun. Over the years the network has built up a history of shaking things up. The network also runs a bunch of <a href="https://supernets.org/#services" target="_blank" rel="noopener">public services</a>.</p>
-	<img class="logo" src="../assets/supernets.png" alt="SuperNETs" width="200" height="151">
 	<p>Off the clock I study electrical engineering, science, technology &amp; homesteading. I live on a farm in <span class="redact">████████</span> where I grow tobacco along with all kinds of fruits &amp; vegetables. I also play guitar &amp; drums, &amp; do unclean vocals (screaming), which is exactly as therapeutic as it sounds. 🤘😎</p>
-	<p>I'm big on collaboration &amp; startups. If you're working on something worth building, come find me on <a href="ircs://irc.supernets.org:6697">irc.supernets.org</a>.</p>
+	<p>I'm big on collaboration &amp; startups. If you're working on something worth building, reach out.</p>
 	<p>If you're interested in contracting, please contact me <a href="mailto:acid.vegas@acid.vegas">directly</a>.</p>
 </div>
 <p class="links">

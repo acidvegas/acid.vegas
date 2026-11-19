@@ -1,5 +1,5 @@
-@font-face{font-family:'Writers';src:url('fonts/writers_original.woff2') format('woff2'),url('fonts/writers_original.ttf') format('truetype');font-display:swap;}
-@font-face{font-family:'Sprayerz';src:url('fonts/sprayerz.woff2') format('woff2'),url('fonts/SprayerzDEMO-B85.ttf') format('truetype');font-display:swap;}
+@font-face{font-family:'Writers';src:url('fonts/writers_original.woff2') format('woff2'),url('fonts/writers_original.ttf') format('truetype');font-display:block;}
+@font-face{font-family:'Sprayerz';src:url('fonts/sprayerz.woff2') format('woff2'),url('fonts/SprayerzDEMO-B85.ttf') format('truetype');font-display:block;}
 a{color:#8dc}
 a:hover{color:#8cd}
 html{overflow-x:hidden;}
