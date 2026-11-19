@@ -20,9 +20,17 @@
 <meta name="twitter:image" content="https://acid.vegas/assets/avatar.jpg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="acidvegas">
+<meta name="theme-color" content="#111111">
 <link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/sprayerz.woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
+	@font-face{font-family:'Noto Glyphs';src:url('../assets/fonts/noto_segmented.woff2') format('woff2');unicode-range:U+1FBF0-1FBF9;font-display:swap;}
+	@font-face{font-family:'Noto Glyphs';src:url('../assets/fonts/noto_math.woff2') format('woff2');unicode-range:U+1D400-1D7FF;font-display:swap;}
+	body{font-family:monospace,'Noto Glyphs';font-size:13px;}
 	.post{text-align:left;max-width:650px;margin:1.5em auto;padding:12px 15px;border-bottom:1px solid #1a1a1a;box-sizing:border-box;}
 	.post .date{color:#666;font-size:0.85em;}
 	.post .updated{color:#444;font-size:0.75em;margin-left:6px;}
@@ -30,6 +38,9 @@
 	.post .summary{color:#aaa;font-size:0.85em;line-height:1.5;margin:4px 0;}
 	.post .tags a{display:inline-block;background:#1a1a1a;border:1px solid #333;padding:2px 8px;margin:3px 3px 0 0;font-size:0.75em;text-decoration:none;color:#8dc;}
 	.post .tags a:hover{border-color:#8dc;}
+	.post.wip{opacity:0.45;}
+	.post.wip .title{color:#777;}
+	.wip-badge{color:#666;font-size:0.7em;border:1px solid #333;padding:1px 6px;margin-left:8px;text-transform:uppercase;letter-spacing:1px;}
 	@media(max-width:600px){
 		.post{padding:12px 10px;margin:1em auto;}
 		.post .title{font-size:1em;}
@@ -50,6 +61,39 @@
 	<span class="nav-x">x</span>
 </nav>
 <br>
+<article class="post">
+	<span class="date">2026-11-06</span><br>
+	<a class="title" href="the-port-that-does-not-exist/">the port that does not exist</a>
+	<p class="summary">You cannot bind() port 0. Asking for it gets you a random port instead. So I put an IRC network on it anyway, then scanned the entire internet to see who else is there.</p>
+	<div class="tags">
+		<a href="#">#tcp</a>
+		<a href="#">#scanning</a>
+		<a href="#">#linux</a>
+		<a href="#">#port-0</a>
+	</div>
+</article>
+<article class="post">
+	<span class="date">2026-11-04</span><br>
+	<a class="title" href="pushing-the-limits-with-getaddrinfo/">pushing the limits with getaddrinfo</a>
+	<p class="summary">An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.</p>
+	<div class="tags">
+		<a href="#">#glibc</a>
+		<a href="#">#unicode</a>
+		<a href="#">#idna</a>
+		<a href="#">#networking</a>
+	</div>
+</article>
+<article class="post">
+	<span class="date">2026-10-11</span><br>
+	<a class="title" href="can-someone-turn-down-the-volume/">can someone turn down the volume?</a>
+	<p class="summary">A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.</p>
+	<div class="tags">
+		<a href="#">#dns</a>
+		<a href="#">#spoofing</a>
+		<a href="#">#ddos</a>
+		<a href="#">#amplification</a>
+	</div>
+</article>
 <article class="post">
 	<span class="date">2026-03-03</span><br>
 	<a class="title" href="the-shady-world-of-ip-leasing/">the shady world of ip leasing</a>

@@ -5,8 +5,41 @@
 	<link>https://acid.vegas/blog/</link>
 	<description>write-ups on internet anomalies, DNS research, threat intelligence, and hacking</description>
 	<language>en-us</language>
-	<lastBuildDate>Tue, 03 Mar 2026 00:00:00 +0000</lastBuildDate>
+	<lastBuildDate>Fri, 06 Nov 2026 00:00:00 +0000</lastBuildDate>
 	<atom:link href="https://acid.vegas/blog/feed.xml" rel="self" type="application/rss+xml"/>
+	<item>
+		<title>The Port That Does Not Exist</title>
+		<link>https://acid.vegas/blog/the-port-that-does-not-exist/</link>
+		<guid>https://acid.vegas/blog/the-port-that-does-not-exist/</guid>
+		<pubDate>Fri, 06 Nov 2026 00:00:00 +0000</pubDate>
+		<description>You cannot bind() port 0. Asking for it gets you a random port instead. So I put an IRC network on it anyway, then scanned the entire internet to see who else is there.</description>
+		<category>tcp</category>
+		<category>scanning</category>
+		<category>linux</category>
+		<category>port-0</category>
+	</item>
+	<item>
+		<title>Pushing the Limits with getaddrinfo</title>
+		<link>https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/</link>
+		<guid>https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/</guid>
+		<pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
+		<description>An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.</description>
+		<category>glibc</category>
+		<category>unicode</category>
+		<category>idna</category>
+		<category>networking</category>
+	</item>
+	<item>
+		<title>Can Someone Turn Down the Volume?</title>
+		<link>https://acid.vegas/blog/can-someone-turn-down-the-volume/</link>
+		<guid>https://acid.vegas/blog/can-someone-turn-down-the-volume/</guid>
+		<pubDate>Sat, 11 Oct 2026 00:00:00 +0000</pubDate>
+		<description>A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.</description>
+		<category>dns</category>
+		<category>spoofing</category>
+		<category>ddos</category>
+		<category>amplification</category>
+	</item>
 	<item>
 		<title>The Shady World of IP Leasing</title>
 		<link>https://acid.vegas/blog/the-shady-world-of-ip-leasing/</link>

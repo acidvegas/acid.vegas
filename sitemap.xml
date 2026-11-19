@@ -2,7 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url><loc>https://acid.vegas/</loc></url>
 	<url><loc>https://acid.vegas/about/</loc></url>
-	<url><loc>https://acid.vegas/blog/</loc><lastmod>2026-03-03</lastmod></url>
+	<url><loc>https://acid.vegas/blog/</loc><lastmod>2026-11-06</lastmod></url>
+	<url><loc>https://acid.vegas/blog/the-port-that-does-not-exist/</loc><lastmod>2026-11-06</lastmod></url>
+	<url><loc>https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/</loc><lastmod>2026-11-04</lastmod></url>
+	<url><loc>https://acid.vegas/blog/can-someone-turn-down-the-volume/</loc><lastmod>2026-10-11</lastmod></url>
 	<url><loc>https://acid.vegas/blog/the-shady-world-of-ip-leasing/</loc><lastmod>2026-03-03</lastmod></url>
 	<url><loc>https://acid.vegas/blog/the-mystery-of-asjo-org/</loc><lastmod>2026-03-03</lastmod></url>
 </urlset>
