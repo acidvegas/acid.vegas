@@ -1,0 +1,470 @@
+<!-- acid.vegas - Developed by acidvegas in HTML (https://github.com/acidvegas) -->
+<!-- blog/can-someone-turn-down-the-volume/index.html -->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>acidvegas x blog - can someone turn down the volume?</title>
+<meta name="description" content="A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.">
+<meta name="author" content="acidvegas">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="dns, spoofing, ddos, amplification, reflection, carpet bombing, honeypot, threat intelligence, sierra leone, sl tld, open resolver, bcp38, background noise">
+<link rel="canonical" href="https://acid.vegas/blog/can-someone-turn-down-the-volume/">
+<meta property="og:title" content="Can Someone Turn Down the Volume?">
+<meta property="og:description" content="A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://acid.vegas/blog/can-someone-turn-down-the-volume/">
+<meta property="og:site_name" content="acidvegas">
+<meta property="og:image" content="https://acid.vegas/assets/avatar.jpg">
+<meta property="article:published_time" content="2026-10-11">
+<meta property="article:tag" content="dns">
+<meta property="article:tag" content="spoofing">
+<meta property="article:tag" content="ddos">
+<meta property="article:tag" content="amplification">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Can Someone Turn Down the Volume?">
+<meta name="twitter:description" content="A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.">
+<meta name="twitter:image" content="https://acid.vegas/assets/avatar.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="acidvegas">
+<meta name="theme-color" content="#111111">
+<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/sprayerz.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+	h1{color:#8dc;font-size:1.4em;margin-top:2em;padding:0 15px;}
+	h2{color:#8dc;font-size:1.1em;margin-top:1.8em;padding:0 15px;}
+	p,li{line-height:1.7;max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-left:15px;padding-right:15px;box-sizing:border-box;}
+	ul,ol{max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-right:15px;}
+	pre{background-color:#0a0a0a;border:1px solid #333;padding:12px;overflow-x:auto;max-width:800px;margin:1em auto;text-align:left;font-size:0.85em;line-height:1.5;box-sizing:border-box;}
+	code{color:#8dc;}
+	img.screenshot{max-width:800px;width:100%;margin:1em auto;display:block;border:1px solid #333;box-sizing:border-box;}
+	.date{color:#666;font-size:0.9em;}
+	.separator{color:#333;margin:2em 0;}
+	.table-wrap{overflow-x:auto;max-width:100%;margin:1em auto;-webkit-overflow-scrolling:touch;}
+	table.ips{border-collapse:collapse;font-size:0.8em;max-width:100%;width:auto;margin:0 auto;text-align:left;}
+	table.ips th{color:#8dc;text-align:left;padding:4px 14px;border-bottom:1px solid #333;white-space:nowrap;}
+	table.ips td{padding:4px 14px;border-bottom:1px solid #1a1a1a;white-space:nowrap;}
+	table.ips th:first-child,table.ips td:first-child{padding-left:0;}
+	table.ips th:last-child,table.ips td:last-child{padding-right:0;}
+	table.ips th.num,table.ips td.num{text-align:right;}
+	table.ips th.ctr,table.ips td.ctr{text-align:center;}
+	.tags{max-width:800px;margin:1.5em auto;text-align:left;padding:0 15px;box-sizing:border-box;}
+	.tags a{display:inline-block;background:#1a1a1a;border:1px solid #333;padding:3px 10px;margin:3px 4px 3px 0;font-size:0.85em;text-decoration:none;color:#8dc;}
+	.tags a:hover{border-color:#8dc;}
+	@media(max-width:600px){
+		h1{font-size:1.2em;padding:0 10px;}
+		h2{font-size:1em;padding:0 10px;}
+		p,li{padding-left:10px;padding-right:10px;font-size:0.9em;}
+		ul,ol{padding-right:10px;}
+		pre{font-size:0.75em;padding:8px;margin:1em 5px;}
+		table.ips{font-size:0.7em;}
+		table.ips th,table.ips td{padding:3px 8px;}
+		.tags{padding:0 10px;}
+		img.screenshot{margin:0.5em 0;}
+	}
+</style>
+</head>
+<body>
+<center>
+<br>
+<a href="/" class="banner-title">
+	<span class="main">ACIDVEGAS</span>
+	<span class="sub">most dangerous motherfuck   x   come get some</span>
+</a>
+<a href="../../assets/hardcore.wav"><img src="../../i/crowdkill.gif" alt=""></a>
+<nav class="nav">
+	<span class="nav-x">x</span>
+	<a href="/blog/">blog</a>
+	<span class="nav-x">x</span>
+</nav>
+
+<h1>Can Someone Turn Down the Volume?</h1>
+<span class="date">2026-10-11</span>
+<p style="color:#888;font-size:0.9em;max-width:700px;margin:0.5em auto;line-height:1.5;padding:0 15px;box-sizing:border-box;">A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.</p>
+
+<p>I run a honeypot cluster comprised of hundreds of open recursive resolvers, deliberately, with every query logged into Elasticsearch: source address, source port, query name, record type, protocol, flags, EDNS parameters, all of it. They exist to observe what the internet sends to an open resolver, and the internet finds them the same way it finds everything else: by scanning the whole address space for port 53.</p>
+
+<p>What I've observed often is reflection traffic. Somebody picks a victim, forges that victim's IP as the source address on a DNS query, and fires it at every address that answers on port 53. The resolver has no way to know the source is a lie, so it sends the answer where it was told to: to the victim, who never asked anything. Do that from enough places at once and the victim drowns in replies to questions they never sent.</p>
+
+<h2>One TLD, 3.9 Billion Queries</h2>
+
+<p>Here are the top <code>ANY</code> query names across the cluster, by volume, with the number of distinct source addresses that sent each one:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Query name</th><th class="num">Queries</th><th class="num">Distinct sources</th></tr>
+<tr><td><code>sl.</code></td><td class="num">3,928,056,477</td><td class="num">3,570</td></tr>
+<tr><td><code>paypal.com.</code></td><td class="num">90,231,892</td><td class="num">2,034</td></tr>
+<tr><td><code>isc.org.</code></td><td class="num">26,083,779</td><td class="num">1,882</td></tr>
+<tr><td><code>look.com.</code></td><td class="num">14,068,306</td><td class="num">842</td></tr>
+<tr><td><code>uwgb.edu.</code></td><td class="num">10,980,800</td><td class="num">866</td></tr>
+<tr><td><code>.</code> (root)</td><td class="num">9,913,315</td><td class="num">13,092</td></tr>
+<tr><td><code>google.com.</code></td><td class="num">4,389,971</td><td class="num">10,963</td></tr>
+<tr><td><code>amazon.aws.</code></td><td class="num">3,145,008</td><td class="num">10,909</td></tr>
+<tr><td><code>moba.net.</code></td><td class="num">2,642,015</td><td class="num">331</td></tr>
+<tr><td><code>mjyule.top.</code></td><td class="num">1,925,448</td><td class="num">14</td></tr>
+<tr><td><code>fibk.com.</code></td><td class="num">1,771,414</td><td class="num">374</td></tr>
+<tr><td><code>ap.gov.</code></td><td class="num">404,762</td><td class="num">38</td></tr>
+<tr><td><code>diux.mil.</code></td><td class="num">369,288</td><td class="num">14</td></tr>
+</table>
+</div>
+
+<p><code>sl.</code> is the Sierra Leone country-code TLD. The queries are not for a domain registered under it like <code>example.sl</code>, they are for <code>.sl</code> itself, the apex of the TLD. Nearly four billion <code>ANY</code> queries, 43 times the next name on the list, and nearly 24 times more than every other name in the table put together.</p>
+
+<h2>Why .sl Was Worth Attacking</h2>
+
+<p>This is not a new problem, and I want to be clear about what was already known before I started looking.</p>
+
+<p>In February 2025, Meir Kraushar of ISOC-IL posted to the DNS-OARC <code>dns-operations</code> list that <code>.sl</code> was being used as a reflection amplifier, with victims being referred to him for help. His diagnosis of the zone: four DNSSEC keys where two would do, all four of them signing the DNSKEY set, every other record signed twice, no DS in the root, and an <code>ANY</code> response of 5,814 bytes.</p>
+
+<img class="screenshot" src="oarc-kraushar.png" alt="DNS-OARC mailing list post from Meir Kraushar, 23 February 2025, reporting the .sl TLD as a reflection amplifier with a 5814 byte ANY response">
+
+<p>A 5,814 byte response to a query of about 30 bytes is an amplification factor near 200. That is an excellent cannon, and it explains the volume.</p>
+
+<p>The trick is picking a question with a big answer. The query itself is tiny, thirty bytes or so. Ask for <code>ANY</code> and a nameserver hands back every record type it holds for that name at once, or find a name stuffed with <code>TXT</code> records and you get all of those too. Thirty bytes out, several thousand bytes back, and the attacker is not the one paying for the return trip. That multiplier is the entire point, and it is why a specific handful of names get used over and over while the rest of the DNS is ignored.</p>
+
+<p>John Kristoff of <a href="https://dataplane.org/">Dataplane</a> replied that <code>.sl</code> <code>ANY</code> reflections had already been going on for years, and pointed at the nameservers themselves, sitting in OVH AS16276 and Kamatera AS204548, in the hope someone on the list had contacts at either.</p>
+
+<img class="screenshot" src="oarc-kristoff.png" alt="John Kristoff's reply noting .sl ANY reflections have been going on for years and pointing at the OVH and Kamatera nameservers">
+
+<p>That delegation is unchanged today. <code>ns1.neoip.com</code> is <code>51.195.14.249</code> in OVH AS16276, and <code>ns2.neoip.com</code> is <code>45.83.41.38</code> in Kamatera AS204548, exactly as he described twenty months ago.</p>
+
+<p>Petr Spacek of ISC then made the correction that matters most. The <code>.sl</code> nameservers absolutely do produce that 5,814 byte answer, but they will not hand it to you in a single UDP packet. Ask over UDP and they truncate, setting the <code>TC</code> bit and telling you to come back over TCP, which is what <code>dig</code> quietly did to get the 5,814 byte figure in the first place. TCP is useless for reflection because the three way handshake means you cannot forge your source address and still receive anything. So the zone cannot be the amplifier by itself. Somebody else has to be willing to take that big answer and spray it over UDP anyway, ignoring the buffer size the client advertised.</p>
+
+<img class="screenshot" src="oarc-spacek.png" alt="Petr Spacek of ISC correcting the thread: the .sl servers do not send ANY over UDP, so the amplifiers are other people's open resolvers">
+
+<p>In other words... <strong>OPEN RESOLVERS</strong>, which is exactly what my cluster is and why this traffic lands in my logs at all. The attack is not aimed at Sierra Leone, it is aimed <em>through</em> anything on the internet that will answer the query.</p>
+
+<p>Marco Davids of SIDN <em>(the registry that runs the Dutch <code>.nl</code> TLD)</em> tried the contacts listed in IANA's root database and got no response.</p>
+
+<p>Damian Menscher of Google closed the thread out with the only durable answer: chasing individual records, domains, servers or even the DNS protocol itself will not fix anything, because a dozen protocols get abused for UDP amplification the same way. The only thing that works is stopping the spoofed packets at the networks that emit them.</p>
+
+<img class="screenshot" src="oarc-menscher.png" alt="Damian Menscher of Google closing the thread: the only viable solution is stopping spoofed packets at the source networks">
+
+<p>Case closed. The solution: block the spoofers with BCP38. The problem: it didn't fucking work. BCP38 has been the answer since RFC 2827 in May 2000, and the traffic in my logs is proof that a great many networks still do not filter what leaves them.</p>
+
+<h2>What .sl Looks Like Now</h2>
+
+<p>Here is the same query Kraushar ran, asked directly of the delegated nameserver, with DNSSEC requested and a 4096 byte EDNS buffer advertised, in October 2026:</p>
+
+<pre>$ dig +norecurse +notcp +ignore +bufsize=4096 +dnssec ANY sl. @51.195.14.249
+
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 20057
+;; flags: qr aa; QUERY: 1, ANSWER: 4, AUTHORITY: 0, ADDITIONAL: 1
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 4096
+
+;sl.                            IN      ANY
+
+SL.                     21600   IN      SOA     ns1.neoip.com.sl. adam.neoip.com. 3583375206 600 900 7200 3600
+SL.                     1800    IN      TXT     "Generation Time: 1791687603"
+SL.                     1800    IN      NS      ns1.neoip.com.
+SL.                     1800    IN      NS      ns2.neoip.com.
+
+;; MSG SIZE  rcvd: 201</pre>
+
+<p><strong>201 bytes.</strong> Four records. No RRSIGs, no DNSKEYs, nothing. The response is <strong>29 times smaller</strong> than the one Kraushar measured. What is left is a single-digit amplification factor, which is not worth building an attack around when there are protocols out there offering three figures.</p>
+
+<p>The zone is not signed at all any more:</p>
+
+<pre>$ dig +norecurse +dnssec DNSKEY sl. @51.195.14.249
+
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 44784
+;; flags: qr aa; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; AUTHORITY SECTION:
+SL.                     3600    IN      SOA     ns1.neoip.com.sl. adam.neoip.com. 3583375206 600 900 7200 3600
+
+;; MSG SIZE  rcvd: 125</pre>
+
+<p>Zero DNSKEY records, answered authoritatively. And the root still publishes no DS for it, which was true in 2025 and remains true:</p>
+
+<pre>$ dig +norecurse DS sl. @j.root-servers.net
+
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 18097
+;; flags: qr aa; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1</pre>
+
+<p>Somewhere between February 2025 and now, the four-key double-signing arrangement that made <code>.sl</code> worth 200x to an attacker was taken out and the zone was left unsigned. Nobody announced it. Nobody followed up on the mailing list thread. The vector simply stopped working.</p>
+
+<p>The zone is smaller now, it is fixed, and it is no longer a useful target for an amplification attack. I cannot say exactly when that happened, because every <code>sl.</code> response my cluster has ever stored is already the small unsigned kind. Whoever cleaned it up did so sometime between Kraushar's post and the day my sensors started looking.</p>
+
+<h2>And They Are Still Firing</h2>
+
+<p>The vector was already dead before my dataset begins, which has a consequence worth stating plainly:</p>
+
+<p><strong>Every single one of those 3,928,056,477 queries was fired at a target that had already stopped amplifying.</strong> Not the recent ones. All of them. The entire four billion.</p>
+
+<p>It includes the <strong>1,996,131 queries that arrived in the last 48 hours</strong>, still coming in while I write this.</p>
+
+<p>That is a steady twelve queries a second, every second, for two days, aimed at a response of 201 bytes. Not a burst, a baseline. A DDoS vector that does not work anymore is still being sprayed at enormous volume for no result whatsoever, and has been for years.</p>
+
+<h2>It Is Not 3,570 Attackers</h2>
+
+<p>3,570 distinct source addresses sounds like a botnet. It is not. It is a handful of tools with a spoofing loop, and you can prove that from packet structure alone without needing a single operator to confirm anything.</p>
+
+<p>Those addresses fall into only 460 distinct <code>/24</code> blocks, and 63 of those blocks hold 3,173 of the addresses. Here is every block where at least 100 of the 256 addresses showed up. The last column is not how long traffic kept coming from the block. It is how long it took for <em>every address in it</em> to appear for the first time:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Prefix</th><th>Organization</th><th class="num">Addresses seen</th><th class="ctr">.0</th><th class="ctr">.255</th><th class="num">Whole block used in</th></tr>
+<tr><td><code>24.3.146.0/24</code></td><td>Comcast, US</td><td class="num">128 / 256</td><td class="ctr">no</td><td class="ctr">yes</td><td class="num"><strong>9 seconds</strong></td></tr>
+<tr><td><code>205.151.65.0/24</code></td><td>Cogeco Connexion, CA</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num"><strong>13 seconds</strong></td></tr>
+<tr><td><code>81.6.41.0/24</code></td><td>Init7, CH</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num"><strong>13 seconds</strong></td></tr>
+<tr><td><code>73.246.137.0/24</code></td><td>Comcast, US</td><td class="num">128 / 256</td><td class="ctr">no</td><td class="ctr">yes</td><td class="num"><strong>15 seconds</strong></td></tr>
+<tr><td><code>68.224.97.0/24</code></td><td>Cox Communications, US</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num"><strong>27 seconds</strong></td></tr>
+<tr><td><code>71.14.142.0/24</code></td><td>Charter, US</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num"><strong>29 seconds</strong></td></tr>
+<tr><td><code>24.98.117.0/24</code></td><td>Comcast, US</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num">12 days</td></tr>
+<tr><td><code>174.165.229.0/24</code></td><td>Comcast, US</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num">27 days</td></tr>
+<tr><td><code>98.110.185.0/24</code></td><td>Verizon, US</td><td class="num">256 / 256</td><td class="ctr">yes</td><td class="ctr">yes</td><td class="num">39 days</td></tr>
+<tr><td><code>72.135.102.0/24</code></td><td>Charter, US</td><td class="num">254 / 256</td><td class="ctr">no</td><td class="ctr">yes</td><td class="num">39 days</td></tr>
+<tr><td><code>107.149.231.0/24</code></td><td>PEG TECH, US</td><td class="num">109 / 256</td><td class="ctr">no</td><td class="ctr">no</td><td class="num">12 hours</td></tr>
+</table>
+</div>
+
+<p>There are clearly different behaviours in there: six blocks consumed in well under a minute, four worked through slowly across weeks, and one hosting block that was only ever partly used and never touched <code>.0</code> or <code>.255</code>. The fast six are the interesting ones, and three things settle what they are:</p>
+
+<p><strong>The <code>.0</code> and <code>.255</code> addresses are present.</strong> In a conventionally subnetted <code>/24</code> those are the network and broadcast addresses, assigned to no host, and nothing legitimately sources a packet from them. Something is iterating an integer range and converting it to dotted quads. It is not enumerating real machines.</p>
+
+<p><strong>Entire <code>/24</code> blocks in 9 to 29 seconds.</strong> Every address in the range, used once, faster than you can read this section. Residential customers do not coordinate like that.</p>
+
+<p><strong>Two Comcast blocks show exactly the 128 odd-numbered addresses.</strong> <code>.1</code>, <code>.3</code>, <code>.5</code>, all the way to <code>.255</code>, and none of the even ones. That is a loop with a step of 2 and it is an implementation artifact, not a network property.</p>
+
+<h2>The Source Port Is The Victim List</h2>
+
+<p>Amplification honeypots have been used to enumerate DDoS victims since at least <a href="https://www.christian-rossow.de/publications/amppot-raid2015.pdf">AmpPot</a> in 2015, and <a href="https://www.caida.org/catalog/papers/2017_millions_targets_under_attack/millions_targets_under_attack.pdf">Millions of Targets Under Attack</a> built a two-year macroscopic census of the DoS ecosystem partly on that data. A 2023 survey of the field, <a href="https://arxiv.org/pdf/2302.04614"><em>A Data-driven View on Methods to Detect Reflective Amplification DDoS Attacks Using Honeypots</em></a>, treats the source port as one of four components of an attack flow identifier, and notes that paired source ports are a known attacker fingerprint, with ports 80 and 123 together accounting for more than half of observed NTP attacks.</p>
+
+<p>In a reflection attack the spoofed source address is where the response goes, and the spoofed source <em>port</em> is the port that response lands on. A real DNS client picks a random high port for every query. These do not. They pin one port for an entire run.</p>
+
+<p>Which means every distinct source port in my logs is a target, and the port number tells you what service is being hit:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th class="num">Source port</th><th class="num">Queries</th><th class="num">Spoofed addresses</th><th>First seen</th><th>Target service</th></tr>
+<tr><td class="num"><code>80</code></td><td class="num">3,925,195,947</td><td class="num">980</td><td>2026-03-10</td><td>HTTP</td></tr>
+<tr><td class="num"><code>1505</code></td><td class="num">1,048,886</td><td class="num">4</td><td>2026-10-09</td><td>active right now</td></tr>
+<tr><td class="num"><code>53</code></td><td class="num">385,877</td><td class="num">1,885</td><td>2026-07-26</td><td>DNS</td></tr>
+<tr><td class="num"><code>43000</code></td><td class="num">276,545</td><td class="num">1</td><td>2026-10-10</td><td>unknown</td></tr>
+<tr><td class="num"><code>31450</code></td><td class="num">101,764</td><td class="num">1</td><td>2026-05-18</td><td>unknown</td></tr>
+<tr><td class="num"><code>443</code></td><td class="num">70,451</td><td class="num">9</td><td>2026-09-06</td><td>HTTPS</td></tr>
+<tr><td class="num"><code>22</code></td><td class="num">34,964</td><td class="num">6</td><td>2026-08-27</td><td>SSH</td></tr>
+<tr><td class="num"><code>25565</code></td><td class="num">23,900</td><td class="num">4</td><td>2026-09-09</td><td>Minecraft</td></tr>
+<tr><td class="num"><code>25</code></td><td class="num">20,344</td><td class="num">257</td><td>2026-10-07</td><td>SMTP</td></tr>
+<tr><td class="num"><code>24</code></td><td class="num">13,017</td><td class="num">256</td><td>2026-10-01</td><td>unknown</td></tr>
+<tr><td class="num"><code>10123</code></td><td class="num">2,022</td><td class="num">2</td><td>2026-03-10</td><td>dead, never returned</td></tr>
+</table>
+</div>
+
+<p><strong>99.93% of the entire 3.9 billion carried source port 80.</strong></p>
+
+<p>The same survey concludes that source port is "useful to track a specific pattern belonging to an attack entity, but is otherwise unsuitable as a more generic traffic classifier." On this dataset it is both. Every campaign I can separate out, I separated out by source port.</p>
+
+<p>Look at the port 25 and port 24 rows, each with 256 spoofed addresses. Those are the Init7 and Cogeco <code>/24</code> sweeps from the table above, and they are fast:</p>
+
+<pre>port 25   15,564 queries   256 addresses   2026-10-07 19:43:19 - 19:44:31   (72s)
+port 24   13,017 queries   256 addresses   2026-10-01 14:04:24 - 14:05:35   (71s)</pre>
+
+<p>Those are the full runs. The <code>/24</code> table above lists the same two events at 13 seconds each, which is not a contradiction: 13 seconds is how long it took to cycle through all 256 addresses, and the run then kept going for another minute reusing them.</p>
+
+<p>Sit with what those two rows describe. The forged source address is where the answer lands, so a run that forges all 256 addresses of a <code>/24</code> is a run that sprays the reflected traffic across <strong>every host in that subnet at once</strong>. Not one server. The whole block, on one port.</p>
+
+<p>That is carpet bombing, and it is deliberate. Most DDoS mitigation triggers on traffic to a single address crossing a threshold. Spread the same volume thinly over 256 addresses and no individual host looks exceptional, while the aggregate still saturates the uplink the subnet sits behind. The attacker is not trying to kill one machine. They are trying to make a network's transit hurt, in a way shaped to slip under per-host detection.</p>
+
+<p>This is also well known and has a literature. That same survey describes carpet bombing as attacks that "target IP prefixes as opposed to a single victim address" by randomising the low bits of the spoofed source, and notes that honeypot platforms have had to change how they group attack flows to cope: one keys on the source <em>prefix</em> rather than the address, another only infers carpet bombing once 16 separate flows hit the same <code>/24</code>. What is worth showing here is simply how blunt it looks from the inside. Not 16 flows into a prefix. All 256 addresses, including the two that cannot exist, inside thirteen seconds.</p>
+
+<p>Six of the blocks in the table were consumed that way in under thirty seconds. The targets were a Swiss ISP, a Canadian cable operator, and residential ranges at Comcast, Cox and Charter. These are not datacenter subnets full of hardened servers. They are people's home internet connections.</p>
+
+<p>Every address in a residential <code>/24</code> used as a forged source, on the SMTP port, inside about a minute, roughly 60 reflected responses per address from my resolver alone. The port 25 row totals slightly more than the sweep because a separate single-address burst arrived on the same port on the morning of the snapshot.</p>
+
+<p>Port 25565 is the Minecraft default. Four addresses, 23,900 queries over a month. That is small, and on its own it would not take anything down, but my resolver is one of an unknown number being used the same way, and the aggregate is what lands on the target.</p>
+
+<p>This is a view you only get from inside a reflector. The attacker's own target list, read off the packets they spoofed, service by service.</p>
+
+<h2>One Morning In April</h2>
+
+<p>The single largest event in the whole dataset ran for six and a half hours on the morning of April 30th. Five forged source addresses, two US hosting networks, one query name, handed off to each other in sequence as the morning went on:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Spoofed source</th><th>ASN / Organization</th><th class="num">Queries</th><th>Window</th></tr>
+<tr><td><code>107.173.11.14</code></td><td>AS36352 ColoCrossing</td><td class="num">2,402,272,645</td><td>05:30:58 to 09:11:20</td></tr>
+<tr><td><code>107.178.115.246</code></td><td>AS53755 IOFlood</td><td class="num">910,962,698</td><td>03:05:31 to 04:33:48</td></tr>
+<tr><td><code>104.161.32.234</code></td><td>AS53755 IOFlood</td><td class="num">410,182,873</td><td>04:49:41 to 05:30:37</td></tr>
+<tr><td><code>107.173.11.13</code></td><td>AS36352 ColoCrossing</td><td class="num">96,114,926</td><td>09:19:32 to 09:29:12</td></tr>
+<tr><td><code>23.95.186.30</code></td><td>AS36352 ColoCrossing</td><td class="num">77,288,830</td><td>09:11:58 to 09:19:02</td></tr>
+</table>
+</div>
+
+<p>Every one of them on source port 80, so every reflected answer landed on a web server. The totals:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><td>Queries</td><td class="num">3,896,825,340</td></tr>
+<tr><td>Active minutes</td><td class="num">372</td></tr>
+<tr><td>Median rate</td><td class="num">179,635 qps</td></tr>
+<tr><td>Peak minute</td><td class="num">246,145 qps</td></tr>
+<tr><td>EDNS</td><td class="num">none</td></tr>
+</table>
+</div>
+
+<p>A sustained quarter of a million queries a second, at one honeypot cluster, for six and a half hours.</p>
+
+<p>And note the last line. <strong>Not one of those 3,896,825,340 queries carried EDNS at all.</strong> Plain DNS over UDP caps a response at 512 bytes. EDNS exists to lift that: the client advertises how large a UDP response it is willing to accept, in a 16 bit field, so it can ask for up to 65,535 bytes. That one field is the difference between a 512 byte reply and the 5,814 byte one that made <code>.sl</code> worth attacking in the first place, and this flood did not set it. Even if the zone had still been signed, every single one of those four billion queries would have pulled back 512 bytes at most.</p>
+
+<p>That is specific to this event, though. One flood this big skews any average it is included in, so the EDNS numbers have to be read in three parts:</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Window</th><th class="num">Queries</th><th class="num">Carry EDNS</th></tr>
+<tr><td>Whole dataset</td><td class="num">3,928,056,477</td><td class="num">0.05%</td></tr>
+<tr><td>Excluding April 30th</td><td class="num">31,231,137</td><td class="num">6.6%</td></tr>
+<tr><td>Last 48 hours</td><td class="num">1,996,131</td><td class="num">87.2%</td></tr>
+</table>
+</div>
+
+<p>The April flood was the badly built one. <strong>The traffic arriving right now is not.</strong></p>
+
+<h2>Two Things I Noticed In The Zone</h2>
+
+<p>While verifying all this I ended up reading the <code>.sl</code> zone more carefully than I intended. Two details are worth recording.</p>
+
+<p><strong>The SOA serial is twice the Unix epoch.</strong> Look at the <code>ANY</code> response again:</p>
+
+<pre>SL.  21600  IN  SOA  ns1.neoip.com.sl. adam.neoip.com. 3583375206 ...
+SL.  1800   IN  TXT  "Generation Time: 1791687603"
+
+3583375206 / 2 = 1791687603</pre>
+
+<p>Exactly. The zone publishes its own generation timestamp in a TXT record, and the serial is that timestamp doubled. It advances by 2 every second, and it is already at <strong>83.4% of the 32 bit ceiling</strong> of 4,294,967,295.</p>
+
+<p>Here is the nice part. A serial that simply tracked the clock would be an unsigned 32 bit counter holding a Unix timestamp, and it would not run out until <strong>2106-02-07</strong>. Doubling it halves the headroom, so this one runs out when the epoch reaches 2,147,483,647, which is <strong>2038-01-19 03:14:07 UTC</strong>. That is the Y2038 moment exactly, the one that comes from signed 32 bit time. The multiplication by two cancels out the sign bit and arrives at the same second from an entirely different direction.</p>
+
+<p>It is not a recent change either. A response captured on 19 February 2026 carries serial <code>3542972419</code> against a generation time of <code>1771486209</code>. The same relationship, a second out, eight months earlier.</p>
+
+<p><strong>The SOA MNAME does not exist.</strong> The primary server field says <code>ns1.neoip.com.sl.</code>, with the zone origin appended to what should have been <code>ns1.neoip.com.</code> That is a missing trailing dot in a zone file, the oldest mistake in DNS. The resulting name is NXDOMAIN. What makes it interesting is that the generator does it to every zone it produces:</p>
+
+<pre>sl.        ns1.neoip.com.sl.      adam.neoip.com. 3583375206 ...
+com.sl.    ns1.neoip.com.com.sl.  adam.neoip.com. 3583375206 ...
+org.sl.    ns1.neoip.com.org.sl.  adam.neoip.com. 3583375207 ...
+gov.sl.    ns1.neoip.com.gov.sl.  adam.neoip.com. 3583375207 ...
+edu.sl.    ns1.neoip.com.edu.sl.  adam.neoip.com. 3583375206 ...
+net.sl.    ns1.neoip.com.net.sl.  adam.neoip.com. 3583375206 ...</pre>
+
+<p><code>ns1.neoip.com.com.sl.</code> is a particularly good one. Note also that all six zones share essentially the same serial, so whatever generates them regenerates the entire TLD in one pass. The RNAME sitting right beside it, <code>adam.neoip.com.</code>, has its trailing dot and comes out correct in all six, so the missing dot is in whatever template produces the MNAME field rather than in any one zone.</p>
+
+<h2>Everyone Else Sees It Too</h2>
+
+<p>After writing all of the above I went looking for anyone else who had logged this, and found that Johannes Ullrich at the SANS Internet Storm Center published it <strong>two and a half years before the OARC thread</strong>. His <a href="https://isc.sans.edu/diary/28928">diary entry of 10 August 2022</a> lists the queries then arriving at his own rate-limited open-resolver honeypot:</p>
+
+<img class="screenshot" src="isc-ullrich.png" alt="SANS Internet Storm Center diary by Johannes Ullrich dated 2022-08-10 listing ANY? peacecorps.gov and ANY? sl. among preferred reflection queries, with targets in Brazil">
+
+<p>Two things in there. The first is simply <code>ANY? sl.</code> sitting in the list, which independently confirms the abuse and brackets its age. His <a href="https://isc.sans.edu/diary/25916">earlier census of March 2020</a> ran the same exercise and <code>sl</code> is not in it, the top names then being <code>access-board.gov</code> and the root hints. So <code>ANY sl.</code> became a going concern somewhere between March 2020 and August 2022, which fits Kristoff's "going on for years" in 2025 and predates my own data by four years.</p>
+
+<p>The second is that he arrived at this article's conclusion in 2022, in better words than mine:</p>
+
+<p style="color:#aaa;font-style:italic;max-width:780px;margin:1em auto;text-align:left;padding:0 15px;box-sizing:border-box;">"But the systems they are hitting with these persistent attacks are not even acting as DNS servers anymore (and haven't been open reflectors for years). All they do with their queries is pollute the internet without effect, like throwing a candy wrapper in a stream with the candy still in it."</p>
+
+<p>Worth being precise about the difference, because it is not the same observation. Ullrich was watching attackers fire at <em>reflectors</em> that had stopped reflecting. I am watching them fire at an <em>amplifiable name</em> that stopped amplifying. Different half of the same stale list, four years apart, and in both cases nobody on the sending side noticed.</p>
+
+<p>Dataplane.org publishes the type and name pairs its sensors observe in unsolicited DNS queries. <code>ANY sl</code> is on that list today, and so is most of the table I opened with: <code>paypal.com</code>, <code>isc.org</code>, <code>look.com</code>, <code>uwgb.edu</code>, <code>moba.net</code>, <code>fibk.com</code>, <code>ap.gov</code>, <code>diux.mil</code>. Their list runs to 112 <code>ANY</code> names, 58 of them <code>.gov</code>, plus the root itself.</p>
+
+<p>That matters because it means this is not a quirk of my cluster's address space. Independent sensors, on different networks, run by different people, are seeing the same global target list. Kristoff mentioned in that same 2025 thread that the number of distinct abused name and type pairs is surprisingly small. It is the same few hundred names, sprayed at everything that answers, for years at a time.</p>
+
+<img class="screenshot" src="dataplane.png" alt="Dataplane.org DNS type and name report showing ANY sl in the list alongside paypal.com, uwgb.edu and dozens of .gov names">
+
+<h2>Noise That Does Nothing</h2>
+
+<img class="screenshot" src="megaphone.jpg" alt="A businessman standing on a chair against an open sky, shouting into a megaphone" style="max-width:400px;">
+
+<p>Step back from the mechanics and look at what this traffic actually accomplishes.</p>
+
+<p>It extracts a 201 byte answer. The zone it targets has been unsigned for over a year. Every query in this dataset was fired after the thing it was aiming at stopped working. The campaign produces, as far as I can measure, nothing.</p>
+
+<p>And the current tooling is not incompetent, which is the part that makes it worse. Of the queries that arrived in the last 48 hours, <strong>87.2% carry EDNS advertising a 4096 byte buffer with the DNSSEC OK bit set</strong>. That is precisely, exactly the right way to ask <code>.sl</code> for the 5,814 byte DNSSEC-signed answer Kraushar measured in 2025. Every campaign currently running does it, on ports 1505, 43000, 80, 6672, 53, 30002, 443 and 22:</p>
+
+<pre>port 1505    1,048,886 queries    913,677 with EDNS 4096 + DO
+port 43000     276,545 queries    239,393 with EDNS 4096 + DO
+port 80        209,688 queries    180,868 with EDNS 4096 + DO
+port 6672       61,321 queries     52,628 with EDNS 4096 + DO
+port 53         47,316 queries     47,316 with EDNS 4096 + DO</pre>
+
+<p>These are not broken tools firing blind. They are correctly configured to exploit the exact vector that was reported, and they are getting 201 bytes for it, every single time, and they have been getting 201 bytes for it for as long as I have been able to measure. Nothing anywhere in that chain is checking the size of what comes back.</p>
+
+<p>And yet it is not slowing down. It is not a campaign with a beginning and an end. It is a <em>fixture</em>, a persistent feature of the background radiation of the internet, running at a dozen queries a second on a quiet day and a quarter of a million per second on a bad one, aimed at a target that has been inert since before I started watching. Somewhere there are machines, and somebody is paying for them, doing this continuously, forever, to no effect.</p>
+
+<p>There is a boring explanation and I think it is probably the right one, and as the section below shows I am not the first to land on it: this is abandoned automation. Someone built a booter or a stress-testing service years ago, pointed it at a list of amplifiers that included <code>.sl</code>, and the list was never revalidated. The vector died and the machinery did not notice because nothing in the machinery was ever built to check. It keeps billing customers for attacks that no longer amplify.</p>
+
+<p>But I want to be honest that I cannot prove that, and the alternative is uncomfortable. <strong>Nobody involved behaves as though they are measuring results.</strong> Not the operators sending it, not the networks letting forged packets out of their borders, not whoever is paying. A system that large, that persistent, and that pointless is at minimum strange, and strange internet traffic that nobody can explain is a category I have run into before.</p>
+
+<p>Last March I wrote up <a href="/blog/the-mystery-of-asjo-org/">the mystery of asjo.org</a>: tens of millions of <code>ANY</code> queries for a Danish man's personal blog, from DoD address space, residential ISPs and cloud providers across a dozen countries, running for years, with a response too small to be worth amplifying and no explanation from anyone: not the domain's owner, not Dataplane.org, not the operators whose address space it came from.</p>
+
+<p>I want to be careful here, because the two are not the same and I have no evidence they are connected. The signatures differ in a way that matters: the big <code>asjo.org</code> sources randomise their source port across the full ephemeral range, while every significant <code>.sl</code> campaign pins one port for an entire run. I first took that to mean different tools. It does not: both carry the same hardcoded DNS ID, and one source address shows up with both payloads.</p>
+
+<p>What they share is the shape of the question. Enormous, sustained, globally distributed DNS traffic, aimed at something that gives the sender nothing, continuing for years after any rational operator would have stopped. In both cases the honest answer to "why is this still happening" is that I do not know, and neither does anyone else I have asked.</p>
+
+<p>With <code>.sl</code> I can at least prove the <em>how</em>: forged sources, whole blocks at a time, read straight off the packets. The <em>why</em> is the same shrug as before.</p>
+
+<h2>One More For The Pile</h2>
+
+<p>So that is another one for the collection. Four billion queries a year arriving at my resolvers for a name that gives the sender 201 bytes, fired from forged addresses belonging to people who have no idea their IP is on somebody's list, at a vector that stopped working before any of it was sent.</p>
+
+<p>I like these because they are completely visible and completely unexplained at the same time. Every packet is right there in the logs. The source addresses, the pinned ports, the carpet bombed subnets, the exact second each block got swept. None of it is hidden. And it still does not add up to a reason.</p>
+
+<p>Go and look at what is hitting your own nameservers sometime. The volume is not the interesting part. The interesting part is how much of it has no purpose at all, and how long it has been going on without anyone on the sending side noticing or caring.</p>
+
+<p>None of this changes my opinion that DNS is <strong>NOISY AS FUCK</strong>.</p>
+
+<h2>Update</h2>
+
+<p>After this went up, a friend reached out and pointed me at <a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23">this</a>, in Phenomite's <a href="https://github.com/Phenomite/AMP-Research">AMP-Research</a> repository on GitHub, a public collection of amplification research and ready-to-run reflection scripts:</p>
+
+<pre>/* using TLD "sl" at the moment */
+static const char PAYLOAD[] =
+    "\x45\x67\x01\x00\x00\x01\x00\x00\x00\x00\x00\x01\x02\x73\x6c\x00\x00\xff"
+    "\x00\x01\x00\x00\x29\xff\xff\x00\x00\x00\x00\x00\x00";
+static unsigned int DPORT = 53;</pre>
+
+<p>That is a ready-made <code>ANY sl.</code> reflection payload, sitting in a public repository with a comment that says the quiet part out loud. It was added on <strong>26 July 2020</strong> as part of the commit that put all of the amplification scripts in the repository, and that date lands right inside the window from earlier: <code>sl</code> was not in Ullrich's March 2020 census, and it was in his August 2022 one.</p>
+
+<p>I think this may be what started it all. Maybe. A copy-pasteable C file with <code>.sl</code> baked in, in a well known repository that has been forked dozens of times, is exactly the kind of seed that ends up in a booter's amplifier list and never gets taken back out.</p>
+
+<p>Decoded, it is an <code>ANY</code> query for <code>sl.</code> with DNS ID <code>17767</code>, and the four billion query flood carries that same ID. The campaigns running now use a different payload: fixed ID <code>61928</code>, 4096 bytes, DNSSEC OK set.</p>
+<h2>Reach Out</h2>
+
+<p style="font-size:0.9em;">If you run a resolver and want to compare notes on reflection traffic, or you want the source port breakdown for your own address space, reach out at <a href="mailto:acid.vegas@acid.vegas">acid.vegas@acid.vegas</a>, find me on IRC at <a href="ircs://irc.supernets.org/">irc.supernets.org</a>, join the <a href="https://zulip.supernets.org/join/ux3rkewdj2gb4myggsofu25l/">Zulip</a>, or hit me up on Twitter at <a href="https://twitter.com/acidvegas4real">@acidvegas4real</a>.</p>
+
+<p class="separator">- - -</p>
+
+<p style="font-size:0.9em;">Sources &amp; References:</p>
+
+<ul style="font-size:0.9em;">
+	<li><a href="https://lists.dns-oarc.net/pipermail/dns-operations/2025-February/022801.html">Sierra Leone (.sl) TLD</a> - Meir Kraushar, DNS-OARC dns-operations, February 2025</li>
+	<li><a href="https://lists.dns-oarc.net/pipermail/dns-operations/2025-February/thread.html">full thread</a> - DNS-OARC archive, February 2025</li>
+	<li><a href="https://dataplane.org/signals/dnstypename.txt">DNS Type/Name Report</a> - Dataplane.org</li>
+	<li><a href="https://isc.sans.edu/diary/28928">And Here They Come Again: DNS Reflection Attacks</a> - Johannes Ullrich, SANS Internet Storm Center, August 2022</li>
+	<li><a href="https://isc.sans.edu/diary/25916">A Quick Summary of Current Reflective DNS DDoS Attacks</a> - Johannes Ullrich, SANS Internet Storm Center, March 2020</li>
+	<li><a href="https://www.christian-rossow.de/publications/amppot-raid2015.pdf">AmpPot: Monitoring and Defending Against Amplification DDoS Attacks</a> - Kramer, Krupp, Makita, Nishizoe, Koide, Yoshioka, Rossow, RAID 2015</li>
+	<li><a href="https://www.caida.org/catalog/papers/2017_millions_targets_under_attack/millions_targets_under_attack.pdf">Millions of Targets Under Attack: a Macroscopic Characterization of the DoS Ecosystem</a> - Jonker, King, Krupp, Rossow, Sperotto, Dainotti, IMC 2017</li>
+	<li><a href="https://arxiv.org/pdf/2302.04614">SoK: A Data-driven View on Methods to Detect Reflective Amplification DDoS Attacks Using Honeypots</a> - Nawrocki, Kristoff, Hiesgen, Kanich, Schmidt, Wahlisch, IEEE Euro S&amp;P 2023</li>
+	<li><a href="https://www.iana.org/domains/root/db/sl.html">Delegation Record for .SL</a> - IANA</li>
+	<li><a href="https://www.dnsflagday.net/2020/">DNS Flag Day 2020</a> - on UDP payload sizes and fragmentation</li>
+	<li><a href="https://www.rfc-editor.org/rfc/rfc2827">RFC 2827 / BCP 38</a> - Network Ingress Filtering</li>
+	<li><a href="https://www.rfc-editor.org/rfc/rfc8482">RFC 8482</a> - Providing Minimal-Sized Responses to DNS Queries That Have QTYPE=ANY</li>
+	<li><a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23">dns.c</a> - Phenomite, AMP-Research, July 2020</li>
+</ul>
+
+<div class="tags">
+	<a href="#">#dns</a>
+	<a href="#">#spoofing</a>
+	<a href="#">#ddos</a>
+	<a href="#">#amplification</a>
+</div>
+
+</center>
+</body>
+</html>
