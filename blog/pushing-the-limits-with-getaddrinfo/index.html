@@ -1,0 +1,362 @@
+<!-- acid.vegas - Developed by acidvegas in HTML (https://github.com/acidvegas) -->
+<!-- blog/pushing-the-limits-with-getaddrinfo/index.html -->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>acidvegas x blog - pushing the limits with getaddrinfo</title>
+<meta name="description" content="An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.">
+<meta name="author" content="acidvegas">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="getaddrinfo, inet_aton, glibc, idna, uts46, unicode, libidn2, ping, curl, ip address obfuscation, ssrf">
+<link rel="canonical" href="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/">
+<meta property="og:title" content="Pushing the Limits with getaddrinfo">
+<meta property="og:description" content="An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/">
+<meta property="og:site_name" content="acidvegas">
+<meta property="og:image" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/social-card.png">
+<meta property="article:published_time" content="2026-11-04">
+<meta property="article:tag" content="glibc">
+<meta property="article:tag" content="unicode">
+<meta property="article:tag" content="idna">
+<meta property="article:tag" content="networking">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pushing the Limits with getaddrinfo">
+<meta name="twitter:description" content="An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.">
+<meta name="twitter:image" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/social-card.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="acidvegas">
+<meta name="theme-color" content="#111111">
+<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/sprayerz.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+	@font-face{font-family:'Noto Glyphs';src:url('../../assets/fonts/noto_segmented.woff2') format('woff2');unicode-range:U+1FBF0-1FBF9;font-display:swap;}
+	@font-face{font-family:'Noto Glyphs';src:url('../../assets/fonts/noto_math.woff2') format('woff2');unicode-range:U+1D400-1D7FF;font-display:swap;}
+	body{font-family:monospace,'Noto Glyphs';font-size:13px;}
+	pre,code{font-family:inherit;}
+	h1{color:#8dc;font-size:1.4em;margin-top:2em;padding:0 15px;}
+	h2{color:#8dc;font-size:1.1em;margin-top:1.8em;padding:0 15px;}
+	p,li{line-height:1.7;max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-left:15px;padding-right:15px;box-sizing:border-box;}
+	ul,ol{max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-right:15px;}
+	pre{background-color:#0a0a0a;border:1px solid #333;padding:12px;overflow-x:auto;max-width:800px;margin:1em auto;text-align:left;font-size:0.85em;line-height:1.5;box-sizing:border-box;}
+	code{color:#8dc;}
+	img.screenshot{max-width:800px;width:100%;margin:1em auto;display:block;border:1px solid #333;box-sizing:border-box;}
+	img.half{max-width:560px;}
+	.date{color:#666;font-size:0.9em;}
+	blockquote{border-left:2px solid #8dc;padding-left:12px;padding-right:15px;color:#aaa;max-width:780px;margin:1em auto;text-align:left;font-style:italic;box-sizing:border-box;}
+	.table-wrap{overflow-x:auto;max-width:100%;margin:1em auto;-webkit-overflow-scrolling:touch;}
+	table.ips{border-collapse:collapse;font-size:0.8em;max-width:100%;width:auto;margin:0 auto;text-align:left;}
+	table.ips th{color:#8dc;text-align:left;padding:4px 14px;border-bottom:1px solid #333;white-space:nowrap;}
+	table.ips td{padding:4px 14px;border-bottom:1px solid #1a1a1a;white-space:nowrap;}
+	table.ips th:first-child,table.ips td:first-child{padding-left:0;}
+	table.ips th:last-child,table.ips td:last-child{padding-right:0;}
+	table.ips tr.group td{color:#666;padding-top:12px;font-size:0.9em;}
+	.ok{color:#9ece6a;}
+	.no{color:#f7768e;}
+	pre .g{display:inline-block;width:2ch;text-align:center;}
+	pre .a{display:inline-block;min-width:30ch;}
+	.tags{max-width:800px;margin:1.5em auto;text-align:left;padding:0 15px;box-sizing:border-box;}
+	.tags a{display:inline-block;background:#1a1a1a;border:1px solid #333;padding:3px 10px;margin:3px 4px 3px 0;font-size:0.85em;text-decoration:none;color:#8dc;}
+	.tags a:hover{border-color:#8dc;}
+	@media(max-width:600px){
+		h1{font-size:1.2em;padding:0 10px;}
+		h2{font-size:1em;padding:0 10px;}
+		p,li{padding-left:10px;padding-right:10px;font-size:0.9em;}
+		ul,ol{padding-right:10px;}
+		pre{font-size:0.75em;padding:8px;margin:1em 5px;}
+		blockquote{margin:1em 10px;padding-right:10px;}
+		table.ips{font-size:0.7em;}
+		table.ips th,table.ips td{padding:3px 8px;}
+		.tags{padding:0 10px;}
+		img.screenshot{margin:0.5em 0;}
+	}
+</style>
+</head>
+<body>
+<center>
+<br>
+<a href="/" class="banner-title">
+	<span class="main">ACIDVEGAS</span>
+	<span class="sub">most dangerous motherfuck   x   come get some</span>
+</a>
+<a href="../../assets/hardcore.wav"><img src="../../i/crowdkill.gif" alt=""></a>
+<nav class="nav">
+	<span class="nav-x">x</span>
+	<a href="/blog/">blog</a>
+	<span class="nav-x">x</span>
+</nav>
+
+<h1>Pushing the Limits with getaddrinfo</h1>
+<span class="date">2026-11-04</span>
+<p style="color:#888;font-size:0.9em;max-width:700px;margin:0.5em auto;line-height:1.5;padding:0 15px;box-sizing:border-box;">An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.</p>
+
+<img class="screenshot" src="cover.png" alt="A terminal running ping against a mix of LCD segmented digits, superscripts, subscripts, circled and math-alphabet characters, broken up by white boxes for invisible Unicode characters. ping prints PING 0x00000045.00036.52866 (69.30.206.130) and gets a reply.">
+
+<p>That is a real ping, to a real box, and it got a real reply. The thing after <code>ping -c1</code> is a mix of LCD segmented digits, superscripts, subscripts, circled digits, a double-struck <code>X</code> and math-alphabet digits, with nine invisible characters that my terminal drew as white boxes because it had no idea what else to do with them. Paste it into a terminal and it looks like line noise. Hand it to <code>getaddrinfo()</code> and it is <code>69.30.206.130</code>.</p>
+
+<p>Every example in this post points at the same server, <code>69.30.206.130</code>. It answers ping, and it serves exactly one page, <code>/poc.html</code>, on its bare IP so you can prove the HTTP side works too. Every screenshot is real output, captured on Ubuntu 24.04 with glibc 2.39, iputils 20240117 and curl 8.5.0.</p>
+
+<h2>An Address Is Just a Number</h2>
+
+<p>Start with the boring part, which is already weirder than most people expect. An IPv4 address is a 32-bit unsigned integer. The dotted quad is just how we have agreed to write it down. The parser that turns text into that integer is <code>inet_aton()</code>, and its rules date back to 4.2BSD. In glibc it lives in <code>resolv/inet_addr.c</code>, and each part is read like this:</p>
+
+<pre>/* Collect number up to ``.''.  Values are specified as for C:
+   0x=hex, 0=octal, isdigit=decimal.  */
+...
+unsigned long ul = __strtoul_internal (cp, &amp;endp, 0, 0);</pre>
+
+<p>Base 0 means <code>strtoul()</code> picks the base from the prefix: <code>0x</code> is hex, a leading <code>0</code> is octal, anything else is decimal. Each dotted part gets its own prefix, so you can mix bases inside one address. Then there is the part count:</p>
+
+<pre>/* Internet format:
+     a.b.c.d
+     a.b.c    (with c treated as 16 bits)
+     a.b      (with b treated as 24 bits).  */</pre>
+
+<p>One part is the whole 32-bit number. Two parts are an 8-bit network and a 24-bit host. Three parts are 8, 8 and 16 bits. These were meant for the old class A/B/C networks, and nobody ever took them out. Leading zeros are unlimited too, as long as the value still fits.</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Form</th><th>69.30.206.130 as</th></tr>
+<tr><td>Decimal integer</td><td><code>1159646850</code></td></tr>
+<tr><td>Hex integer</td><td><code>0x451ece82</code></td></tr>
+<tr><td>Octal integer</td><td><code>010507547202</code></td></tr>
+<tr><td>Dotted hex</td><td><code>0x45.0x1e.0xce.0x82</code></td></tr>
+<tr><td>Dotted octal</td><td><code>0105.036.0316.0202</code></td></tr>
+<tr><td>3 parts, last one 16 bits</td><td><code>69.30.52866</code></td></tr>
+<tr><td>2 parts, last one 24 bits</td><td><code>69.2018946</code> or <code>69.0x1ece82</code></td></tr>
+<tr><td>Mixed bases</td><td><code>0x45.036.206.0202</code></td></tr>
+<tr><td>Over-padded hex</td><td><code>0x00000000000000451ece82</code></td></tr>
+</table>
+</div>
+
+<img class="screenshot half" src="classic.png" alt="Four pings, to 1159646850, 0x451ece82, 0105.036.0316.0202 and 69.2018946. All four resolve to 69.30.206.130 and get a reply.">
+
+<h2>Enter IDNA</h2>
+
+<p>Everything above is well known. It is the reason SSRF filters are supposed to parse addresses instead of regexing them. The fun starts with a flag most people never look at: <code>AI_IDN</code>.</p>
+
+<p><code>AI_IDN</code> is a glibc extension that tells <code>getaddrinfo()</code> the name might be an internationalized domain name, so it should be converted to ASCII before lookup. ping sets it, because iputils is built with IDN support. Here is what glibc does with it, in <code>sysdeps/posix/getaddrinfo.c</code>:</p>
+
+<pre>if (req-&gt;ai_flags &amp; AI_IDN)
+  {
+    char *out;
+    result = __idna_to_dns_encoding (name, &amp;out);
+    if (result != 0)
+      return -result;
+    name = out;
+    malloc_name = true;
+  }
+
+if ((result = text_to_binary_address (name, req, &amp;res)) != 0)
+  goto free_and_return;</pre>
+
+<p>Look at the order. The IDNA conversion runs <b>first</b>, and the numeric address parser only sees the output. <code>__idna_to_dns_encoding()</code> hands the string to libidn2, which applies <a href="https://www.unicode.org/reports/tr46/">UTS #46</a> mapping. UTS #46 exists so that a user typing a domain in a different width or style still lands on the same name. To do that it folds a huge range of compatibility characters down to plain ASCII. That table does not care that the result is going to be read as a number.</p>
+
+<pre>2473  ; mapped  ; 0032 0030  # CIRCLED NUMBER TWENTY             <span class="g">⑳</span> -&gt; 20
+325A  ; mapped  ; 0033 0030  # CIRCLED NUMBER THIRTY             <span class="g">㉚</span> -&gt; 30
+24EA  ; mapped  ; 0030       # CIRCLED DIGIT ZERO                <span class="g">⓪</span> -&gt; 0
+1FBF6 ; mapped  ; 0036       # SEGMENTED DIGIT SIX               <span class="g">🯶</span> -&gt; 6
+1D7CE ; mapped  ; 0030       # MATHEMATICAL BOLD DIGIT ZERO      <span class="g">𝟎</span> -&gt; 0
+1D501 ; mapped  ; 0078       # MATHEMATICAL BOLD SCRIPT SMALL X  <span class="g">𝔁</span> -&gt; x
+216D  ; mapped  ; 0063       # ROMAN NUMERAL ONE HUNDRED         <span class="g">Ⅽ</span> -&gt; c
+1D49  ; mapped  ; 0065       # MODIFIER LETTER SMALL E           <span class="g">ᵉ</span> -&gt; e
+3002  ; mapped  ; 002E       # IDEOGRAPHIC FULL STOP             <span class="g">。</span> -&gt; .</pre>
+
+<p>Digits are covered, and so are the dots. The <code>x</code> in a hex prefix and the <code>a</code>&ndash;<code>f</code> hex letters are covered too, which means every one of the classic forms above can be rebuilt out of Unicode lookalikes:</p>
+
+<img class="screenshot half" src="unicode.png" alt="Four pings: fullwidth digits and dots, circled numbers including the two-digit circled 30 and 20, segmented LCD digits, and mathematical bold digits. All resolve to 69.30.206.130.">
+
+<p>Circled two-digit numbers are a nice touch: <code>⑥⑨.㉚.⑳⑥.⑬⓪</code> is four characters shorter than the plain address it decodes to. Hex works the same way, with a bold script <code>x</code> for the prefix, a Roman numeral one hundred standing in for <code>c</code>, and modifier letters for <code>e</code>:</p>
+
+<img class="screenshot half" src="hex-letters.png" alt="Three pings of hex integers built from lookalikes: circled digits with a bold script x, a Roman numeral X and C, and superscript-style modifier letters. ping echoes back 0x451ece82 and gets a reply each time.">
+
+<p>Notice that ping echoes back <code>0x451ece82</code> in its <code>PING</code> line. ping also asks for <code>AI_CANONIDN</code>, so what it prints is the name <i>after</i> IDNA mapping. That is the clearest view you will get of what the resolver actually parsed.</p>
+
+<h2>Full Chaos</h2>
+
+<p>Nothing says a single address has to stick to one style. The mapping is done one character at a time, so every digit, dot and hex letter can come from a different block. I wrote a small script that reads <code>IdnaMappingTable.txt</code>, collects every code point that maps to <code>0</code>&ndash;<code>9</code>, <code>a</code>&ndash;<code>f</code>, <code>x</code> or <code>.</code>, and rebuilds each classic form by picking a random lookalike for every character: fullwidth, superscript, subscript, circled, math bold, sans-serif, monospace, double-struck, script, fraktur, Roman numerals, and the LCD segmented digits from <code>🯰</code> to <code>🯹</code>. Every result resolved:</p>
+
+<img class="screenshot half" src="chaos.png" alt="Four pings of randomly mixed lookalike characters, including LCD segmented digits, superscripts, subscripts, circled letters and math alphabets. They resolve as 0x451ece82, 0x45.0x1e.0xce.0x82, 0x45.036.52866 and 1159646850, and all get a reply.">
+
+<p>Here are a few more, all <code>69.30.206.130</code>, ready to paste:</p>
+
+<pre>ping -c1 <span class="a">𝟼𝟵．🯳𝟶。𝟚𝟘🯶．𝟏𝟥⓪</span>  # 69.30.206.130
+ping -c1 <span class="a">🯰𝖝⁴𝟝｡⁰𝚇𝟙𝗲｡０ₓ𝖢ｅ｡⓪𝑋𝟖🯲</span>  # 0x45.0x1e.0xce.0x82
+ping -c1 <span class="a">𝟢𝓧④𝟱₁ᵉⒸ𝘌🯸🯲</span>  # 0x451ece82
+ping -c1 <span class="a">０１⓪₅｡𝟘🯳𝟞．₀３𝟙𝟞。𝟶𝟤₀𝟮</span>  # 0105.036.0316.0202
+ping -c1 <span class="a">𝟞𝟗。𝟑𝟢｡🯵𝟤₈𝟼６</span>  # 69.30.52866
+ping -c1 <span class="a">𝟨⑨．𝟬𝕩𝟏Ｅ𝐜ᵉ🯸𝟸</span>  # 69.0x1ece82
+ping -c1 <span class="a">⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶</span>  # 0x45.036.52866
+ping -c1 <span class="a">𝟣🯱𝟻⑨6𝟜⑥🯸𝟝𝟎</span>  # 1159646850
+ping -c1 <span class="a">𝟬ｘ🯴𝟝．𝟹𝟬．₀3𝟣６｡𝟎Ⅹ🯸𝟚</span>  # 0x45.30.0316.0x82</pre>
+
+<h2>Invisible Ink</h2>
+
+<p>UTS #46 does not only map characters. It also has a category called <b>ignored</b>, and an ignored code point is simply deleted from the input:</p>
+
+<pre>00AD          ; ignored  # SOFT HYPHEN
+200B          ; ignored  # ZERO WIDTH SPACE
+2064          ; ignored  # INVISIBLE PLUS
+E0100..E01EF  ; ignored  # VARIATION SELECTOR-17..VARIATION SELECTOR-256
+1BCA0..1BCA3  ; ignored  # SHORTHAND FORMAT LETTER OVERLAP..UP STEP</pre>
+
+<p>So you can put invisible characters before, inside and after the address, and they are gone before <code>inet_aton</code> ever sees the string. I verified soft hyphen, zero width space, word joiner, invisible plus, combining grapheme joiner, Mongolian free variation selector, variation selectors 1, 16 and 17, the BOM, and the shorthand format controls. Most terminals render them as nothing. Mine renders them as the white <code>&lt;fe0f&gt;</code> boxes in the cover image, which is how I noticed the copy-pasted address was not what it looked like.</p>
+
+<p>The cover combines all of it: a zero-padded hex first part, a zero-padded octal second part, and a 16-bit decimal tail, with every character swapped for a random lookalike and nine ignored code points scattered through it. After mapping it is <code>0x00000045.00036.52866</code>, which <code>inet_aton</code> reads as 0x45, 036 (octal 30) and 52866 (206 &times; 256 + 130).</p>
+
+<h2>Who Falls For It</h2>
+
+<p>None of this is magic in <code>getaddrinfo()</code> itself. It only happens when the caller passes <code>AI_IDN</code>. Without the flag, glibc goes straight to the numeric parser, sees a circled zero, and falls through to a DNS lookup that fails. Python makes the difference easy to see:</p>
+
+<pre>&gt;&gt;&gt; socket.getaddrinfo('⓪𝔁④⑤①𝕖𝒸ⓔ⑧②'.encode(), None, socket.AF_INET, 0, 0, 0)
+socket.gaierror: [Errno -2] Name or service not known
+&gt;&gt;&gt; socket.getaddrinfo('⓪𝔁④⑤①𝕖𝒸ⓔ⑧②'.encode(), None, socket.AF_INET, 0, 0, 0x40)  # AI_IDN
+[(&lt;AddressFamily.AF_INET: 2&gt;, ..., ('69.30.206.130', 0))]</pre>
+
+<p>Tools that do their own IDN conversion work as well. curl and wget both link libidn2 and run the hostname through it before resolving. OpenBSD netcat does not, and fails:</p>
+
+<img class="screenshot" src="no-idn.png" alt="nc fails with getaddrinfo Name or service not known on the circled-digit hex address, wget fetches poc.html from it, and ping to ::ffff:69.30.206.130 gets 100 percent packet loss.">
+
+<p>The last command there is a different failure. IPv4-mapped IPv6 such as <code>::ffff:69.30.206.130</code> works in curl, because the kernel turns a connect on an IPv6 TCP socket to a mapped address into IPv4. ping instead opens an ICMPv6 socket and sends a real IPv6 packet to <code>::ffff:0:0/96</code>, which no router will carry.</p>
+
+<p>curl has its own wrinkle. Its URL parser has an <code>ipv4_normalize()</code> step that rewrites <code>0x451ece82</code> or <code>69.2018946</code> to <code>69.30.206.130</code>, but that runs <i>before</i> IDN conversion. A Unicode host skips normalization, gets converted to ASCII afterwards, and goes out on the wire like that. The server receives a <code>Host:</code> header of <code>0x451ece82</code>:</p>
+
+<img class="screenshot" src="curl.png" alt="curl fetches poc.html from the circled-digit hex address. With -v, curl shows it connected to 69.30.206.130 port 80 and sent Host: 0x451ece82.">
+
+<p>curl also percent-decodes the host part of a URL, so <code>http://%36%39.30.206.130/</code>, <code>http://69%2E30%2E206%2E130/</code>, and the fully percent-encoded UTF-8 of the circled hex address all connect as well.</p>
+
+<h2>Why Bother</h2>
+
+<p>Because a lot of code decides whether something is an IP address by looking at it. Blocklists, SSRF guards that regex for <code>169.254.</code> or <code>127.</code>, log searches, chat filters, and a human reading a config file all compare strings. If the thing doing the check does not run the same IDNA mapping and the same <code>inet_aton</code> rules as the thing doing the connect, the check and the connection are looking at two different strings. <code>⓪𝔁⑦𝒇⓪⓪⓪⓪⓪①</code> is <code>127.0.0.1</code>, and so is <code>①②⑦。①</code>.</p>
+
+<p><code>⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶</code> is a valid IP address. It resolves to <code>69.30.206.130</code>, and that is fucking weird.</p>
+
+<p>It is also more than a party trick. Malware has used the plainer versions of this for years: <a href="https://www.trendmicro.com/en_us/research/22/a/emotet-spam-abuses-unconventional-ip-address-formats-spread-malware.html">Emotet spam in 2022</a> wrote its download URLs with hex and octal IP addresses, likely to dodge pattern matching. The same idea applies to any filter that only reads the input. If something refuses <code>127.0.0.1</code>, you could hand it <code>⁰𝑋𝟳𝖿．①</code> instead, and <code>ping</code> lands on loopback all the same.</p>
+
+<p>The defence is the boring one: resolve first, then check the address you actually got back, and connect to that exact address. Never check the string.</p>
+
+<h2>Perception Deception</h2>
+
+<p>The address is still just a number, so the trick is not in <code>getaddrinfo()</code> — it is in the address bar. Drop a fully percent-encoded Unicode host into a URL with a made-up <code>user:pass@</code> prefix and a <code>/?</code> query, and the host stops being the part a human reads.</p>
+
+<pre>http://images.google.com:static-uploads@%E2%93%AA%F0%9D%94%81%E2%85%AD%E2%85%AEb97a5a/?picture_of_you.png
+        └── user ──┘ └── pass ──┘ └────────── host ──────────┘ └── path ───┘
+                          (circled + math-bold hex, the integer 0xcdb97a5a)
+</pre>
+
+<p>Glance at it and the eye lands on the trusted-looking parts: <code>images.google.com</code> as the user, <code>static-uploads</code> as the password, <code>?picture_of_you.png</code> as a path to a photo. But the host is the hex integer <code>0xcdb97a5a</code>, and <code>inet_aton()</code> turns it into <code>205.185.122.90</code>. curl connects there, sends <code>Host: 0xcdb97a5a</code>, and ignores the credentials and the path entirely — they are decoration. A single one is easy to pass; a list of them is how a phishing link looks like a Google image.</p>
+
+<p>The same trick works with the plain hex form, which is the cleanest because nothing has to be mapped:</p>
+
+<pre>curl images.google.com:static-uploads@0xcdb97a5a/?picture_of_you.png
+        └── user ──┘ └── pass ──┘ └── host = 205.185.122.90 ──┘ └── path ─┘
+</pre>
+
+<p>Two things make it stick. First, humans read a URL as one token and rarely isolate the host field; the <code>user:pass@</code> prefix and the <code>/?file</code> suffix both read as authoritative and pull attention away from the middle. Second, the decoy and the real target disagree about what the URL means. The browser or the reader sees a path to an image; <code>getaddrinfo()</code> sees a number and connects to it. The decoy does not have to be wrong — <code>0xcdb97a5a</code> really is <code>205.185.122.90</code> — it only has to be something the reader does not expand.</p>
+
+<p>It is the same gap as the blocklist check, aimed at the eye instead of the regex. A guard that regexes <code>127.</code> or <code>169.254.</code> on the string still misses <code>0x7f000001</code>; a person who reads <code>0xcdb97a5a</code> as "some hex" misses it too. The defence is the same: expand the host to the number it really is, and connect to that.</p>
+
+<h2>One Number, Two URLs</h2>
+
+<p>curl is not the only tool that reads a number where you do not. <code>wget</code> takes the URL as its first positional argument and treats everything after it as an option. Drop a bare integer in place of the URL and a URL-looking value in an option, and the eye lands on the option — but the number is what actually gets fetched.</p>
+
+<pre>wget -q 1159646850 -A=http://images.google.com/static/pic_of_you.png
+     └── host ──┘       └──────────── decoy ─────────────┘
+     69.30.206.130</pre>
+
+<p><code>1159646850</code> is just <code>69.30.206.130</code> in decimal, and it is the URL — wget connects there and sends <code>Host: 1159646850</code>. <code>-A</code> is <code>--user-agent</code>, but most people read it as just a flag and take the <code>images.google.com</code> link as the target, thinking the number belongs to <code>-q</code>. The number is the host; the link is the decoy, and it does not have to be wrong — the same gap, a tool that reads the option as the target instead of the argument. <code>-A</code> works better than <code>--comment</code> for the trick: short, nearly invisible, and nobody assumes a user-agent is a URL.</p>
+
+<h2>Full Results</h2>
+
+<p>Every form I tested, against <code>69.30.206.130</code>. <code>ping</code> is iputils ping with one packet. <code>curl</code> fetched <code>http://&lt;address&gt;/poc.html</code> and got a 200. Every address is the real string, so you can copy it straight into a terminal. The invisible characters are in there even though you cannot see them.</p>
+
+<div class="table-wrap">
+<table class="ips">
+<tr><th>Form</th><th>Address</th><th>ping</th><th>curl</th></tr>
+<tr class="group"><td colspan="4">inet_aton forms</td></tr>
+<tr><td>Dotted decimal</td><td><code>69.30.206.130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Decimal integer</td><td><code>1159646850</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Hex integer</td><td><code>0x451ece82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Octal integer</td><td><code>010507547202</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Dotted hex</td><td><code>0x45.0x1e.0xce.0x82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Dotted octal</td><td><code>0105.036.0316.0202</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>3-part (last 16 bits)</td><td><code>69.30.52866</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>2-part (last 24 bits)</td><td><code>69.2018946</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>2-part, hex tail</td><td><code>69.0x1ece82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Mixed hex/oct/dec</td><td><code>0x45.036.206.0202</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Uppercase hex prefix</td><td><code>0X451ECE82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Over-padded hex</td><td><code>0x00000000000000451ece82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Over-padded octal</td><td><code>000000000000010507547202</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">IPv4-mapped IPv6</td></tr>
+<tr><td>IPv4-mapped IPv6</td><td><code>::ffff:69.30.206.130</code></td><td><span class="no">no</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>IPv4-mapped IPv6, hex</td><td><code>::ffff:451e:ce82</code></td><td><span class="no">no</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Expanded mapped</td><td><code>0:0:0:0:0:ffff:451e:ce82</code></td><td><span class="no">no</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">Unicode lookalikes (IDNA / UTS #46)</td></tr>
+<tr><td>Fullwidth digits and dots</td><td><code>６９．３０．２０６．１３０</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Ideographic full stop</td><td><code>69。30。206。130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Halfwidth ideographic stop</td><td><code>69｡30｡206｡130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Fullwidth hex integer</td><td><code>０ｘ４５１ｅｃｅ８２</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Mathematical bold digits</td><td><code>𝟔𝟗.𝟑𝟎.𝟐𝟎𝟔.𝟏𝟑𝟎</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Mathematical monospace digits</td><td><code>𝟼𝟿.𝟹𝟶.𝟸𝟶𝟼.𝟷𝟹𝟶</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Double-struck digits</td><td><code>𝟞𝟡.𝟛𝟘.𝟚𝟘𝟞.𝟙𝟛𝟘</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Superscript digits</td><td><code>⁶⁹.³⁰.²⁰⁶.¹³⁰</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Subscript digits</td><td><code>₆₉.₃₀.₂₀₆.₁₃₀</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Circled digits</td><td><code>⑥⑨.③⓪.②⓪⑥.①③⓪</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Circled two-digit numbers</td><td><code>⑥⑨.㉚.⑳⑥.⑬⓪</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Segmented (LCD) digits</td><td><code>🯶🯹.🯳🯰.🯲🯰🯶.🯱🯳🯰</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Roman numeral X and C</td><td><code>0Ⅹ451eⅽe82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Modifier letter hex</td><td><code>0x451ᵉᶜᵉ82</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Mixed-script hex integer</td><td><code>⓪𝔁④⑤①𝕖𝒸ⓔ⑧②</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Circled 2-part, ideographic</td><td><code>⑥⑨。②⓪①⑧⑨④⑥</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Mixed-script 3-part</td><td><code>⓪Ⅹ④⑤.⓪③⑥.⑤②⑧⑥⑥</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">Invisible characters (UTS #46 ignored)</td></tr>
+<tr><td>Soft hyphen + ZWSP inside</td><td><code>6­​9.30.206.130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Word joiner + VS16 inside</td><td><code>69.3⁠️0.206.130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Shorthand format controls</td><td><code>69.30.2𛲠⁤06.130</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Kitchen sink</td><td><code>󠄀⓪𝔁︀⓪⓪⓪⓪⓪⓪④⑤️.͏⓪⓪⓪③⑥᠋.​⑤②⑧⑥⑥️󠄀</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">Full chaos (random mix of every lookalike, generated from the UTS #46 table)</td></tr>
+<tr><td>Chaos mix of 69.30.206.130</td><td><code>𝟼𝟵．🯳𝟶。𝟚𝟘🯶．𝟏𝟥⓪</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 0x45.0x1e.0xce.0x82</td><td><code>🯰𝖝⁴𝟝｡⁰𝚇𝟙𝗲｡０ₓ𝖢ｅ｡⓪𝑋𝟖🯲</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 0x451ece82</td><td><code>𝟢𝓧④𝟱₁ᵉⒸ𝘌🯸🯲</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 0105.036.0316.0202</td><td><code>０１⓪₅｡𝟘🯳𝟞．₀３𝟙𝟞。𝟶𝟤₀𝟮</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 69.30.52866</td><td><code>𝟞𝟗。𝟑𝟢｡🯵𝟤₈𝟼６</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 69.0x1ece82</td><td><code>𝟨⑨．𝟬𝕩𝟏Ｅ𝐜ᵉ🯸𝟸</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 0x45.036.52866</td><td><code>⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 1159646850</td><td><code>𝟣🯱𝟻⑨6𝟜⑥🯸𝟝𝟎</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Chaos mix of 0x45.30.0316.0x82</td><td><code>𝟬ｘ🯴𝟝．𝟹𝟬．₀3𝟣６｡𝟎Ⅹ🯸𝟚</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">Invisible characters (UTS #46 ignored)</td></tr>
+<tr><td>Chaos kitchen sink (cover)</td><td><code>󠄀͏₀⁤𝕏𝟬᠋𝟶𝟶⁰🯰⓪🯴⁤𝟻．０⁰​⁰𝟯🯶｡𛲠⁵𝟚⁸­𝟞₆️</code></td><td><span class="ok">yes</span></td><td><span class="ok">yes</span></td></tr>
+<tr class="group"><td colspan="4">URL only (percent-encoded host)</td></tr>
+<tr><td>Percent-encoded digits</td><td><code>%36%39.30.206.130</code></td><td><span style="color:#666;">n/a</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Percent-encoded dots</td><td><code>69%2E30%2E206%2E130</code></td><td><span style="color:#666;">n/a</span></td><td><span class="ok">yes</span></td></tr>
+<tr><td>Percent-encoded Unicode</td><td><code>%E2%93%AA%F0%9D%94%81%E2%91%A3%E2%91%A4%E2%91%A0%F0%9D%95%96%F0%9D%92%B8%E2%93%94%E2%91%A7%E2%91%A1</code></td><td><span style="color:#666;">n/a</span></td><td><span class="ok">yes</span></td></tr>
+</table>
+</div>
+
+<p style="font-size:0.9em;">Sources &amp; References:</p>
+<ul style="font-size:0.85em;">
+	<li><a href="https://sourceware.org/git/?p=glibc.git;a=blob;f=sysdeps/posix/getaddrinfo.c;hb=refs/heads/release/2.39/master">sysdeps/posix/getaddrinfo.c</a>, <a href="https://sourceware.org/git/?p=glibc.git;a=blob;f=resolv/inet_addr.c;hb=refs/heads/release/2.39/master">resolv/inet_addr.c</a>, glibc 2.39</li>
+	<li><a href="https://man7.org/linux/man-pages/man3/getaddrinfo.3.html">getaddrinfo(3)</a> and <a href="https://man7.org/linux/man-pages/man3/inet_aton.3.html">inet_aton(3)</a>, Linux man-pages</li>
+	<li><a href="https://www.unicode.org/reports/tr46/">UTS #46: Unicode IDNA Compatibility Processing</a> and its <a href="https://www.unicode.org/Public/idna/latest/IdnaMappingTable.txt">IdnaMappingTable.txt</a>, Unicode Consortium</li>
+	<li><a href="https://gitlab.com/libidn/libidn2">libidn2</a>, GNU</li>
+	<li><a href="https://github.com/iputils/iputils/blob/20240117/ping/ping.c">ping/ping.c</a>, iputils 20240117</li>
+	<li><a href="https://github.com/curl/curl/blob/curl-8_5_0/lib/urlapi.c">lib/urlapi.c</a> and <a href="https://github.com/curl/curl/blob/curl-8_5_0/lib/idn.c">lib/idn.c</a>, curl 8.5.0</li>
+</ul>
+
+<div class="tags">
+	<a href="#">#glibc</a>
+	<a href="#">#unicode</a>
+	<a href="#">#idna</a>
+	<a href="#">#networking</a>
+</div>
+
+</center>
+</body>
+</html>
