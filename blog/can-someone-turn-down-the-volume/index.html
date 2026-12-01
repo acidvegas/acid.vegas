@@ -465,6 +465,8 @@ static unsigned int DPORT = 53;</pre>
 <p>I think this may be what started it all. Maybe. A copy-pasteable C file with <code>.sl</code> baked in, in a well known repository that has been forked dozens of times, is exactly the kind of seed that ends up in a booter's amplifier list and never gets taken back out.</p>
 
 <p>Decoded, it is an <code>ANY</code> query for <code>sl.</code> with DNS ID <code>17767</code>, and the four billion query flood carries that same ID. The campaigns running now use a different payload: fixed ID <code>61928</code>, 4096 bytes, DNSSEC OK set.</p>
+<p><b>Update &mdash; 2026-12-01:</b> I followed ID <code>17767</code> back through everything my honeypots have logged. It ties this flood to <code>asjo.org</code> and a whole list of other domains, all fed through the same public payload. The full write-up is in <a href="/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/">Fingerprinting a Multi-Year DNS Spoofing Campaign</a>.</p>
+
 <h2>Reach Out</h2>
 
 <p style="font-size:0.9em;">If you run a resolver and want to compare notes on reflection traffic, or you want the source port breakdown for your own address space, reach out at <a href="mailto:acid.vegas@acid.vegas">acid.vegas@acid.vegas</a>, find me on IRC at <a href="ircs://irc.supernets.org/">irc.supernets.org</a>, join the <a href="https://zulip.supernets.org/join/ux3rkewdj2gb4myggsofu25l/">Zulip</a>, or hit me up on Twitter at <a href="https://twitter.com/acidvegas4real">@acidvegas4real</a>.</p>
