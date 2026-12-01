@@ -13,11 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://acid.vegas/blog/">
 <meta property="og:site_name" content="acidvegas">
-<meta property="og:image" content="https://acid.vegas/assets/avatar.jpg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://acid.vegas/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="acidvegas x blog">
 <meta name="twitter:description" content="internet anomalies, DNS research, threat intelligence, and hacking write-ups">
-<meta name="twitter:image" content="https://acid.vegas/assets/avatar.jpg">
+<meta name="twitter:image" content="https://acid.vegas/assets/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/assets/manifest.webmanifest">
@@ -46,6 +48,19 @@
 		.post .title{font-size:1em;}
 	}
 </style>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "Blog",
+	"name": "acidvegas x blog",
+	"url": "https://acid.vegas/blog/",
+	"author": {
+		"@type": "Person",
+		"name": "acidvegas",
+		"url": "https://acid.vegas/"
+	}
+}
+</script>
 </head>
 <body>
 <center>
@@ -54,13 +69,36 @@
 	<span class="main">ACIDVEGAS</span>
 	<span class="sub">most dangerous motherfuck   x   come get some</span>
 </a>
-<a href="../assets/hardcore.wav"><img src="../i/crowdkill.gif" alt=""></a>
+<a href="../assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="../i/crowdkill.webm" type="video/webm"><source src="../i/crowdkill.mp4" type="video/mp4"><img src="../i/crowdkill.gif" alt=""></video></a>
 <nav class="nav">
 	<span class="nav-x">x</span>
 	<span>blog</span>
 	<span class="nav-x">x</span>
 </nav>
 <br>
+<article class="post">
+	<span class="date">2026-12-01</span><br>
+	<a class="title" href="fingerprinting-a-multi-year-dns-spoofing-campaign/">fingerprinting a multi-year dns spoofing campaign</a>
+	<p class="summary">A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</p>
+	<div class="tags">
+		<a href="#">#dns</a>
+		<a href="#">#spoofing</a>
+		<a href="#">#ddos</a>
+		<a href="#">#reflection</a>
+	</div>
+</article>
+<article class="post">
+	<span class="date">2026-11-21</span><br>
+	<a class="title" href="counting-to-four-billion/">counting to four billion</a>
+	<p class="summary">Scanning the whole internet in random order with no list, no bitmap and no coordination, using math older than the internet. Every address exactly once, distributed across as many machines as you want, using linear congruential generators, Feistel networks, and more.</p>
+	<div class="tags">
+		<a href="#">#math</a>
+		<a href="#">#scanning</a>
+		<a href="#">#lcg</a>
+		<a href="#">#sharding</a>
+		<a href="#">#feistel</a>
+	</div>
+</article>
 <article class="post">
 	<span class="date">2026-11-06</span><br>
 	<a class="title" href="the-port-that-does-not-exist/">the port that does not exist</a>

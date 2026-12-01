@@ -5,8 +5,31 @@
 	<link>https://acid.vegas/blog/</link>
 	<description>write-ups on internet anomalies, DNS research, threat intelligence, and hacking</description>
 	<language>en-us</language>
-	<lastBuildDate>Fri, 06 Nov 2026 00:00:00 +0000</lastBuildDate>
+	<lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
 	<atom:link href="https://acid.vegas/blog/feed.xml" rel="self" type="application/rss+xml"/>
+	<item>
+		<title>Fingerprinting a Multi-Year DNS Spoofing Campaign</title>
+		<link>https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/</link>
+		<guid>https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/</guid>
+		<pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+		<description>A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</description>
+		<category>dns</category>
+		<category>spoofing</category>
+		<category>ddos</category>
+		<category>reflection</category>
+	</item>
+	<item>
+		<title>Counting to Four Billion</title>
+		<link>https://acid.vegas/blog/counting-to-four-billion/</link>
+		<guid>https://acid.vegas/blog/counting-to-four-billion/</guid>
+		<pubDate>Sat, 21 Nov 2026 00:00:00 +0000</pubDate>
+		<description>Scanning the whole internet in random order with no list, no bitmap and no coordination, using math older than the internet. Every address exactly once, distributed across as many machines as you want, using linear congruential generators, Feistel networks, and more.</description>
+		<category>math</category>
+		<category>scanning</category>
+		<category>lcg</category>
+		<category>sharding</category>
+		<category>feistel</category>
+	</item>
 	<item>
 		<title>The Port That Does Not Exist</title>
 		<link>https://acid.vegas/blog/the-port-that-does-not-exist/</link>

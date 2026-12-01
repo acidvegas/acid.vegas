@@ -21,3 +21,5 @@ center{padding:0 5px;}
 	body{padding:0 10px;}
 	.nav{font-size:1rem;}
 }
+video.banner{max-width:100%;height:auto;display:inline-block;}
+video.banner::-webkit-media-controls,video.banner::-webkit-media-controls-start-playback-button,video.banner::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;}

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>acidvegas x blog - fingerprinting a multi-year dns spoofing campaign</title>
+<meta name="description" content="A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.">
+<meta name="author" content="acidvegas">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="dns, spoofing, ddos, reflection, honeypot, threat intelligence, asjo.org, dns amplification, fingerprinting">
+<link rel="canonical" href="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/">
+<meta property="og:title" content="Fingerprinting a Multi-Year DNS Spoofing Campaign">
+<meta property="og:description" content="A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/">
+<meta property="og:site_name" content="acidvegas">
+<meta property="og:image" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-01">
+<meta property="article:tag" content="dns">
+<meta property="article:tag" content="spoofing">
+<meta property="article:tag" content="ddos">
+<meta property="article:tag" content="scanning">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fingerprinting a Multi-Year DNS Spoofing Campaign">
+<meta name="twitter:description" content="A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.">
+<meta name="twitter:image" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="acidvegas">
+<meta name="theme-color" content="#111111">
+<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/sprayerz.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+	h1{color:#8dc;font-size:1.4em;margin-top:2em;padding:0 15px;}
+	h2{color:#8dc;font-size:1.1em;margin-top:1.8em;padding:0 15px;}
+	p,li{line-height:1.7;max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-left:15px;padding-right:15px;box-sizing:border-box;}
+	ul,ol{max-width:800px;margin-left:auto;margin-right:auto;text-align:left;padding-right:15px;}
+	pre{background-color:#0a0a0a;border:1px solid #333;padding:12px;overflow-x:auto;max-width:800px;margin:1em auto;text-align:left;font-size:0.85em;line-height:1.5;box-sizing:border-box;}
+	code{color:#8dc;}
+	img.screenshot{max-width:800px;width:100%;margin:1em auto;display:block;border:1px solid #333;box-sizing:border-box;}
+	img.blog-screenshot{max-width:600px;width:100%;margin:1em auto;display:block;border:1px solid #333;box-sizing:border-box;}
+	.date{color:#666;font-size:0.9em;}
+	.separator{color:#333;margin:2em 0;}
+	blockquote{border-left:2px solid #8dc;padding-left:12px;padding-right:15px;color:#aaa;max-width:780px;margin:1em auto;text-align:left;font-style:italic;box-sizing:border-box;}
+	.table-wrap{overflow-x:auto;max-width:100%;margin:1em auto;-webkit-overflow-scrolling:touch;}
+	table.ips{border-collapse:collapse;font-size:0.8em;max-width:800px;margin:0 auto;text-align:left;width:100%;}
+	table.ips th{color:#8dc;text-align:left;padding:4px 10px;border-bottom:1px solid #333;white-space:nowrap;}
+	table.ips td{padding:4px 10px;border-bottom:1px solid #1a1a1a;white-space:nowrap;}
+	.email{background-color:#0a0a0a;border:1px solid #333;padding:16px 20px;max-width:760px;margin:1em auto;text-align:left;font-size:0.9em;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;box-sizing:border-box;}
+	.email .sig{color:#666;}
+	.tags{max-width:800px;margin:1.5em auto;text-align:left;padding:0 15px;box-sizing:border-box;}
+	.tags a{display:inline-block;background:#1a1a1a;border:1px solid #333;padding:3px 10px;margin:3px 4px 3px 0;font-size:0.85em;text-decoration:none;color:#8dc;}
+	.tags a:hover{border-color:#8dc;}
+	figure.viz{max-width:800px;margin:1.5em auto;padding:0 15px;box-sizing:border-box;}
+	figure.viz svg{display:block;width:100%;height:auto;background:#0a0a0a;border:1px solid #333;box-sizing:border-box;}
+	@media(prefers-reduced-motion:reduce){figure.viz svg *{animation:none!important;}}
+	@media(max-width:600px){
+		h1{font-size:1.2em;padding:0 10px;}
+		h2{font-size:1em;padding:0 10px;}
+		p,li{padding-left:10px;padding-right:10px;font-size:0.9em;}
+		ul,ol{padding-right:10px;}
+		pre{font-size:0.75em;padding:8px;margin:1em 5px;}
+		blockquote{margin:1em 10px;padding-right:10px;}
+		table.ips{font-size:0.7em;}
+		table.ips th,table.ips td{padding:3px 6px;}
+		.email{padding:12px;font-size:0.8em;margin:1em 5px;}
+		.tags{padding:0 10px;}
+		figure.viz{padding:0 5px;}
+		img.screenshot,img.blog-screenshot{margin:0.5em 0;}
+	}
+</style>
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "BlogPosting",
+	"headline": "Fingerprinting a Multi-Year DNS Spoofing Campaign",
+	"description": "A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.",
+	"url": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/",
+	"mainEntityOfPage": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/",
+	"image": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png",
+	"datePublished": "2026-12-01",
+	"dateModified": "2026-12-01",
+	"author": {
+		"@type": "Person",
+		"name": "acidvegas",
+		"url": "https://acid.vegas/"
+	},
+	"publisher": {
+		"@type": "Person",
+		"name": "acidvegas",
+		"url": "https://acid.vegas/"
+	},
+	"keywords": [
+		"dns",
+		"spoofing",
+		"ddos",
+		"scanning"
+	]
+}
+</script>
+</head>
+<body>
+<center>
+<br>
+<a href="/" class="banner-title">
+	<span class="main">ACIDVEGAS</span>
+	<span class="sub">most dangerous motherfuck   x   come get some</span>
+</a>
+<a href="../../assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="../../i/crowdkill.webm" type="video/webm"><source src="../../i/crowdkill.mp4" type="video/mp4"><img src="../../i/crowdkill.gif" alt=""></video></a>
+<nav class="nav">
+	<span class="nav-x">x</span>
+	<a href="/blog/">blog</a>
+	<span class="nav-x">x</span>
+</nav>
+
+<h1>Fingerprinting a Multi-Year DNS Spoofing Campaign</h1>
+<span class="date">2026-12-01</span>
+<p style="color:#888;font-size:0.9em;max-width:700px;margin:0.5em auto;line-height:1.5;padding:0 15px;box-sizing:border-box;">A follow-up to <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</p>
+
+<p>In March I wrote <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>, about <code>asjo.org</code> drowning in DNS queries nobody could explain. This is the follow-up. I still do not know who is behind it, but I now know a lot more about how it works: the queries behave like reflection traffic, <code>asjo.org</code> is one name on a list, and that list goes a long way toward explaining how a Danish man's personal blog became one of the most popular domains on the internet.</p>
+
+<p>Two of my posts this year looked like separate stories. <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> was about a Danish personal domain getting hammered with DNS <code>ANY</code> queries from all over the internet, so many that Akamai's ranking of the most queried domains had it at #646 in the world, above <code>x.com</code>, <code>ebay.com</code> and <code>discord.com</code>. <a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a> was about 3.9 billion <code>ANY</code> queries for the <code>.sl</code> TLD. Different domains, different patterns, and no explanation for either.</p>
+
+<p>They turned out to be connected. I went back through everything my honeypots have stored, and the same fingerprint shows up in both. The short version: <code>asjo.org</code> is one line on a list of names that get hammered in turn, and that list is how it climbed the rankings, peaking well above #646. It looks like reflection, but the names on the list are poor amplifiers, and the motive, the timescale and the choice of nameservers still make no sense.</p>
+
+<h2>Every Query Has the Same ID</h2>
+
+<p>Every DNS message starts with a 16-bit transaction ID. A client picks one so it can match the reply to its request, and it is supposed to be unpredictable.</p>
+
+<p>Almost every <code>ANY asjo.org</code> query I have ever logged uses the same one: <code>17767</code>, or <code>0x4567</code> in hex.</p>
+
+<p>It is not just <code>asjo.org</code>. Almost every <code>ANY</code> query I have logged carries that ID: billions of them, across 118 domains and thousands of source addresses.</p>
+
+<h2>Where 0x4567 Comes From</h2>
+
+<p>Those two bytes are the start of the payload I quoted in the update to <a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a>, taken from <a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23"><code>dns.c</code></a> in a public amplification research repository:</p>
+
+<pre>/* using TLD "sl" at the moment */
+static const char PAYLOAD[] =
+    "\x45\x67\x01\x00\x00\x01\x00\x00\x00\x00\x00\x01\x02\x73\x6c\x00\x00\xff"
+    "\x00\x01\x00\x00\x29\xff\xff\x00\x00\x00\x00\x00\x00";</pre>
+
+<figure class="viz">
+<svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The 33-byte ANY sl. payload with its hardcoded DNS ID 0x4567 and each field labelled" style="font-family:monospace"><style>@keyframes pk{0%,100%{opacity:.25}8%,40%{opacity:1}}</style><text x="360.0" y="22.0" font-size="12" fill="#888" text-anchor="middle">one pre-built query, copied into every packet</text><g style="animation:pk 6.3s 0.0s infinite;opacity:.25"><rect x="19" y="84" width="42" height="4" fill="#d8a"/><line x1="40.0" y1="88" x2="40.0" y2="102" stroke="#d8a" stroke-opacity=".6"/><text x="40.0" y="114.0" font-size="11" fill="#d8a" text-anchor="middle">ID 17767</text></g><g style="animation:pk 6.3s 0.9s infinite;opacity:.25"><rect x="63" y="84" width="42" height="4" fill="#8dc"/><line x1="84.0" y1="88" x2="84.0" y2="118" stroke="#8dc" stroke-opacity=".6"/><text x="84.0" y="130.0" font-size="11" fill="#8dc" text-anchor="middle">flags RD</text></g><g style="animation:pk 6.3s 1.8s infinite;opacity:.25"><rect x="107" y="84" width="174" height="4" fill="#888"/><line x1="194.0" y1="88" x2="194.0" y2="102" stroke="#888" stroke-opacity=".6"/><text x="194.0" y="114.0" font-size="11" fill="#888" text-anchor="middle">counts</text></g><g style="animation:pk 6.3s 2.7s infinite;opacity:.25"><rect x="283" y="84" width="86" height="4" fill="#dc8"/><line x1="326.0" y1="88" x2="326.0" y2="118" stroke="#dc8" stroke-opacity=".6"/><text x="326.0" y="130.0" font-size="11" fill="#dc8" text-anchor="middle">name sl.</text></g><g style="animation:pk 6.3s 3.6s infinite;opacity:.25"><rect x="371" y="84" width="42" height="4" fill="#8dc"/><line x1="392.0" y1="88" x2="392.0" y2="102" stroke="#8dc" stroke-opacity=".6"/><text x="392.0" y="114.0" font-size="11" fill="#8dc" text-anchor="middle">type ANY</text></g><g style="animation:pk 6.3s 4.5s infinite;opacity:.25"><rect x="415" y="84" width="42" height="4" fill="#888"/><line x1="436.0" y1="88" x2="436.0" y2="118" stroke="#888" stroke-opacity=".6"/><text x="436.0" y="130.0" font-size="11" fill="#888" text-anchor="middle">class IN</text></g><g style="animation:pk 6.3s 5.4s infinite;opacity:.25"><rect x="459" y="84" width="240" height="4" fill="#8dc"/><line x1="579.0" y1="88" x2="579.0" y2="102" stroke="#8dc" stroke-opacity=".6"/><text x="579.0" y="114.0" font-size="11" fill="#8dc" text-anchor="middle">EDNS 65535, DO off</text></g><rect x="19" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="29.0" y="64.0" font-size="11" fill="#d8a" text-anchor="middle">45</text><rect x="41" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="51.0" y="64.0" font-size="11" fill="#d8a" text-anchor="middle">67</text><rect x="63" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="73.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">01</text><rect x="85" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="95.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="107" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="117.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="129" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="139.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">01</text><rect x="151" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="161.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="173" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="183.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="195" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="205.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="217" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="227.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="239" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="249.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="261" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="271.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">01</text><rect x="283" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="293.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">02</text><rect x="305" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="315.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">73</text><rect x="327" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="337.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">6c</text><rect x="349" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="359.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="371" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="381.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="393" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="403.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">ff</text><rect x="415" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="425.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="437" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="447.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">01</text><rect x="459" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="469.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="481" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="491.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="503" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="513.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">29</text><rect x="525" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="535.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">ff</text><rect x="547" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="557.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">ff</text><rect x="569" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="579.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="591" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="601.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="613" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="623.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="635" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="645.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="657" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="667.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text><rect x="679" y="40" width="20" height="38" fill="#111" stroke="#333"/><text x="689.0" y="64.0" font-size="11" fill="#ccc" text-anchor="middle">00</text></svg>
+</figure>
+
+<p>The ID is not generated at all. It is hardcoded, sitting in a pre-built packet, and every copy of that packet carries it. I don't know why that value was chosen. It reads like a placeholder, and <code>0x1234</code> also shows up in my logs, which at least fits that idea.</p>
+
+<p>This matters for one big reason: it is a public template. Anybody can copy it and swap the domain, so the ID on its own does not mean one person.</p>
+
+<h2>SANS Saw It in 2024</h2>
+
+<p>Johannes Ullrich at the SANS Internet Storm Center published <a href="https://isc.sans.edu/diary/31296">a diary in September 2024</a> about malformed <code>ANY</code> requests hitting his sensors. He never mentions the ID, but it is right there in his packet:</p>
+
+<img class="screenshot" src="isc-31296.png" alt="SANS ISC diary 31296 showing a malformed ANY query with DNS ID 17767 and hostname o^Cco">
+
+<pre>09:37:49.571420 IP 45.148.10.248.18177 &gt; 70.91.145.9.53: 17767+ [1au] ANY? o^Cco. (33)</pre>
+
+<p>Here is that packet next to the public payload and the October traffic on my honeypot:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Field</th><th><a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23">dns.c</a> (2020)</th><th>ISC packet (2024)</th><th>My Honeypot (Oct 2026)</th></tr>
+	<tr><td>DNS ID</td><td>17767</td><td>17767</td><td>17767</td></tr>
+	<tr><td>Query</td><td>ANY, IN</td><td>ANY, IN</td><td>ANY, IN</td></tr>
+	<tr><td>Flags</td><td>RD</td><td>RD</td><td>RD</td></tr>
+	<tr><td>EDNS buffer</td><td>65535</td><td>65535</td><td>65535</td></tr>
+	<tr><td>DO bit</td><td>Off</td><td>Off</td><td>Off</td></tr>
+	<tr><td>Domain</td><td><code>sl.</code></td><td>Malformed <code>o.co</code></td><td><code>asjo.org</code></td></tr>
+</table>
+</div>
+
+<p>The malformed domain is the part I care about most. Ullrich pointed out that the domain was encoded wrong, with a <code>0x03</code> byte stuck in the middle of the label. He shows two of these, <code>g^Cco</code> and <code>o^Cco</code>. <b>Both are in my logs</b>, as <code>g\003co</code> and <code>o\003co</code>, with the same ID. A broken domain is not something two unrelated people type by accident, so whatever list he was seeing in 2024 is the list I am seeing now.</p>
+
+<h2>It Is a List</h2>
+
+<p>I have 16 of those broken domains, including <code>kpmg\003com</code>, <code>iowa\003gov</code> and <code>meta\003app</code>. Dozens of them are short <code>.gov</code> domains, which fits the long history of attackers abusing DNSSEC-signed <code>.gov</code> zones.</p>
+
+<p>The counts are what give the list away. One address, <code>141.98.83.48</code>, which comes up again later, checks every name on the list, and its monthly counts sit within a few queries of each other:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Domain</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th></tr>
+	<tr><td><code>asjo.org</code></td><td>283</td><td>147</td><td>6</td><td>5</td><td>4</td><td>17</td><td>20</td></tr>
+	<tr><td><code>nlrb.gov</code></td><td>299</td><td>147</td><td>6</td><td>5</td><td>4</td><td>21</td><td>21</td></tr>
+	<tr><td><code>us.gov</code></td><td>300</td><td>147</td><td>6</td><td>5</td><td>4</td><td>20</td><td>21</td></tr>
+	<tr><td><code>o\003co</code></td><td>299</td><td>146</td><td>6</td><td>5</td><td>4</td><td>18</td><td>19</td></tr>
+</table>
+</div>
+
+<p>That is a set of domains being walked through together. <code>asjo.org</code> is on it like everything else.</p>
+
+<h2>The Rotation</h2>
+
+<p>Heavy use moves between domains over time, while the rest stay at background level:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Period</th><th>Most-hit domains</th></tr>
+	<tr><td>March</td><td><code>uwgb.edu</code>, <code>moba.net</code>, <code>ap.gov</code></td></tr>
+	<tr><td>April</td><td><code>sl.</code>, <code>mjyule.top</code>, <code>fibk.com</code>, <code>diux.mil</code>, <code>fnop.net</code></td></tr>
+	<tr><td>May</td><td><code>paypal.com</code>, <code>isc.org</code></td></tr>
+	<tr><td>August &amp; September</td><td><code>isc.org</code>, <code>look.com</code></td></tr>
+	<tr><td>October</td><td><code>asjo.org</code>, <code>isc.org</code>, <code>look.com</code></td></tr>
+	<tr><td>November</td><td><code>look.com</code>, <code>paypal.com</code>, <code>isc.org</code></td></tr>
+</table>
+</div>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Month</th><th>Queries with ID 17767</th></tr>
+	<tr><td>2026-02</td><td>1,437,111</td></tr>
+	<tr><td>2026-03</td><td>33,156,105</td></tr>
+	<tr><td>2026-04</td><td>3,925,714,607</td></tr>
+	<tr><td>2026-05</td><td>103,773,553</td></tr>
+	<tr><td>2026-06</td><td>2,473</td></tr>
+	<tr><td>2026-07</td><td>602</td></tr>
+	<tr><td>2026-08</td><td>21,004,902</td></tr>
+	<tr><td>2026-09</td><td>5,774,477</td></tr>
+	<tr><td>2026-10</td><td>30,220,559</td></tr>
+	<tr><td>2026-11</td><td>362,936,179</td></tr>
+</table>
+</div>
+
+<figure class="viz">
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bar chart of ANY queries with ID 17767 per month from February to November 2026 on a log scale" style="font-family:monospace"><style>@keyframes gr{from{transform:scaleY(0)}to{transform:scaleY(1)}}</style><line x1="60" y1="250.0" x2="705" y2="250.0" stroke="#222"/><text x="52.0" y="254.0" font-size="11" fill="#555" text-anchor="end">100</text><line x1="60" y1="195.0" x2="705" y2="195.0" stroke="#222"/><text x="52.0" y="199.0" font-size="11" fill="#555" text-anchor="end">10K</text><line x1="60" y1="140.0" x2="705" y2="140.0" stroke="#222"/><text x="52.0" y="144.0" font-size="11" fill="#555" text-anchor="end">1M</text><line x1="60" y1="85.0" x2="705" y2="85.0" stroke="#222"/><text x="52.0" y="89.0" font-size="11" fill="#555" text-anchor="end">100M</text><line x1="60" y1="30.0" x2="705" y2="30.0" stroke="#222"/><text x="52.0" y="34.0" font-size="11" fill="#555" text-anchor="end">10B</text><rect x="70.0" y="135.7" width="49.5" height="114.3" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.00s both ease-out"/><text x="94.8" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Feb</text><rect x="133.5" y="98.2" width="49.5" height="151.8" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.12s both ease-out"/><text x="158.2" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Mar</text><text x="158.2" y="92.2" font-size="10" fill="#888" text-anchor="middle">uwgb.edu</text><rect x="197.0" y="41.2" width="49.5" height="208.8" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.24s both ease-out"/><text x="221.8" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Apr</text><text x="221.8" y="35.2" font-size="10" fill="#888" text-anchor="middle">sl.</text><rect x="260.5" y="84.6" width="49.5" height="165.4" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.36s both ease-out"/><text x="285.2" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">May</text><text x="285.2" y="78.6" font-size="10" fill="#888" text-anchor="middle">paypal.com</text><rect x="324.0" y="211.7" width="49.5" height="38.3" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.48s both ease-out"/><text x="348.8" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Jun</text><rect x="387.5" y="228.6" width="49.5" height="21.4" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.60s both ease-out"/><text x="412.2" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Jul</text><rect x="451.0" y="103.6" width="49.5" height="146.4" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.72s both ease-out"/><text x="475.8" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Aug</text><text x="475.8" y="97.6" font-size="10" fill="#888" text-anchor="middle">isc.org</text><rect x="514.5" y="119.1" width="49.5" height="130.9" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.84s both ease-out"/><text x="539.2" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Sep</text><rect x="578.0" y="99.3" width="49.5" height="150.7" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 0.96s both ease-out"/><text x="602.8" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Oct</text><text x="602.8" y="93.3" font-size="10" fill="#888" text-anchor="middle">asjo.org</text><rect x="641.5" y="69.6" width="49.5" height="180.4" fill="#8dc" fill-opacity=".8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1.2s 1.08s both ease-out"/><text x="666.2" y="268.0" font-size="12" fill="#ccc" text-anchor="middle">Nov</text><text x="666.2" y="63.6" font-size="10" fill="#888" text-anchor="middle">look.com</text><text x="60.0" y="18.0" font-size="12" fill="#888" text-anchor="start">ANY queries with ID 17767 per month, log scale</text></svg>
+</figure>
+
+<p>Almost all of April is the single morning I covered in the <code>.sl</code> post.</p>
+
+<p>This rotation goes a long way toward explaining the strangest part of the <a href="/blog/the-mystery-of-asjo-org/">asjo.org post</a>. Back then I found <code>asjo.org</code> ranked #646 in the world on Akamai's AkaRank, a list of the most popular domains built from the DNS queries Akamai and its partners see. A Danish man's personal blog does not get there on its own. A list that sends millions of forged queries for it through resolvers all over the internet does. Akamai does not publish its formula, so I cannot prove the link outright.</p>
+
+<p>The ranks do move with the rotation, though. I keep snapshots of the Akamai top million:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Domain</th><th>October 2nd</th><th>November 20th</th><th>Heavy on my nodes</th></tr>
+	<tr><td><code>look.com</code></td><td>296,210</td><td>9,088</td><td>November 13th to 20th</td></tr>
+	<tr><td><code>asjo.org</code></td><td>156,395</td><td>9,294</td><td>October 23rd to 30th</td></tr>
+	<tr><td><code>fnop.net</code></td><td>54</td><td>6,256</td><td>April</td></tr>
+	<tr><td><code>dhitc.com</code></td><td>341</td><td>8,789</td><td>Not by ID <code>17767</code></td></tr>
+</table>
+</div>
+
+<p>Nine days after the <code>look.com</code> flood ended, Akamai had it back down at #272,189.</p>
+
+<h2>#34 in the World</h2>
+
+<p>When I wrote <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> in March, <code>asjo.org</code> was #646 in Akamai's ranking, and that already looked absurd. It turns out #646 was the comedown.</p>
+
+<p>The Wayback Machine has <a href="https://web.archive.org/web/20260124234307id_/https://www.akamai.com/pdata/akarank/prod/top1M.csv">a copy of the top million from January 23rd, 2026</a>. In it, a Danish man's personal blog is <b>the 34th most popular domain on the internet.</b></p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AkaRank top million on January 23 2026, ranks 27 to 42, with asjo.org at number 34 above instagram.com, amazonaws.com and cloudflare.com" style="font-family:monospace"><style>@keyframes gl{0%,100%{fill-opacity:.15}50%{fill-opacity:.45}}@keyframes sl{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style><text x="30" y="24" font-size="12" fill="#888">Akamai AkaRank top million, January 23rd, 2026</text><g style="animation:sl .5s 0.00s both"><text x="80" y="54" font-size="14" fill="#ccc" text-anchor="end">#27</text><text x="100" y="54" font-size="14" fill="#ccc">youtube.com</text></g><g style="animation:sl .5s 0.08s both"><text x="80" y="76" font-size="14" fill="#ccc" text-anchor="end">#28</text><text x="100" y="76" font-size="14" fill="#ccc">update.googleapis.com</text></g><g style="animation:sl .5s 0.16s both"><text x="80" y="98" font-size="14" fill="#ccc" text-anchor="end">#29</text><text x="100" y="98" font-size="14" fill="#ccc">apple-dns.net</text></g><g style="animation:sl .5s 0.24s both"><text x="80" y="120" font-size="14" fill="#ccc" text-anchor="end">#30</text><text x="100" y="120" font-size="14" fill="#ccc">cib.com.cn</text></g><g style="animation:sl .5s 0.32s both"><text x="80" y="142" font-size="14" fill="#ccc" text-anchor="end">#31</text><text x="100" y="142" font-size="14" fill="#ccc">office.net</text></g><g style="animation:sl .5s 0.40s both"><text x="80" y="164" font-size="14" fill="#dc8" text-anchor="end">#32</text><text x="100" y="164" font-size="14" fill="#dc8">fnop.net</text><text x="690" y="164" font-size="12" fill="#dc8" text-anchor="end">also on the list</text></g><g style="animation:sl .5s 0.48s both"><text x="80" y="186" font-size="14" fill="#ccc" text-anchor="end">#33</text><text x="100" y="186" font-size="14" fill="#ccc">safebrowsing.googleapis.com</text></g><rect x="20" y="192" width="680" height="22" fill="#d8a" style="animation:gl 2s infinite"/><g style="animation:sl .5s 0.56s both"><text x="80" y="208" font-size="14" fill="#d8a" text-anchor="end">#34</text><text x="100" y="208" font-size="14" fill="#d8a">asjo.org</text><text x="690" y="208" font-size="12" fill="#d8a" text-anchor="end">a Danish man's personal blog</text></g><g style="animation:sl .5s 0.64s both"><text x="80" y="230" font-size="14" fill="#ccc" text-anchor="end">#35</text><text x="100" y="230" font-size="14" fill="#ccc">officeapps.live.com</text></g><g style="animation:sl .5s 0.72s both"><text x="80" y="252" font-size="14" fill="#ccc" text-anchor="end">#36</text><text x="100" y="252" font-size="14" fill="#ccc">instagram.com</text></g><g style="animation:sl .5s 0.80s both"><text x="80" y="274" font-size="14" fill="#ccc" text-anchor="end">#37</text><text x="100" y="274" font-size="14" fill="#ccc">bandcamp.com</text></g><g style="animation:sl .5s 0.88s both"><text x="80" y="296" font-size="14" fill="#ccc" text-anchor="end">#38</text><text x="100" y="296" font-size="14" fill="#ccc">ntp.org</text></g><g style="animation:sl .5s 0.96s both"><text x="80" y="318" font-size="14" fill="#ccc" text-anchor="end">#39</text><text x="100" y="318" font-size="14" fill="#ccc">windows.com</text></g><g style="animation:sl .5s 1.04s both"><text x="80" y="340" font-size="14" fill="#ccc" text-anchor="end">#40</text><text x="100" y="340" font-size="14" fill="#ccc">amazonaws.com</text></g><g style="animation:sl .5s 1.12s both"><text x="80" y="362" font-size="14" fill="#ccc" text-anchor="end">#41</text><text x="100" y="362" font-size="14" fill="#ccc">optimizationguide-pa.googleapis.com</text></g><g style="animation:sl .5s 1.20s both"><text x="80" y="384" font-size="14" fill="#ccc" text-anchor="end">#42</text><text x="100" y="384" font-size="14" fill="#ccc">cloudflare.com</text></g></svg>
+</figure>
+
+<p>It is above <code>instagram.com</code> (#36), <code>amazonaws.com</code> (#40) and <code>cloudflare.com</code> (#42). It is above every one of these:</p>
+
+<pre>asjo.org            #34
+yahoo.com           #105
+linkedin.com        #111
+amazon.com          #122
+spotify.com         #123
+netflix.com         #179
+tiktok.com          #191
+reddit.com          #216
+twitter.com         #223
+chatgpt.com         #225
+wikipedia.org       #464
+x.com               #680
+ebay.com            #683
+github.com          #690</pre>
+
+<p>Two places above it sits <code>fnop.net</code> at #32, another name from the same list. <code>diux.mil</code> is #180 and <code>uwgb.edu</code> #275. Nothing about these domains is popular. The only thing they have in common is the list.</p>
+
+<p>By the April 19th copy <code>asjo.org</code> had fallen to #4,080, while <code>uwgb.edu</code> (#152), <code>fnop.net</code> (#200) and <code>diux.mil</code> (#212), the names my nodes saw heavy in March and April, held their places.</p>
+
+<p>It has not stopped. In Akamai's November 29th list, <code>uwgb.edu</code> is #72, <code>moba.net</code> #112 and <code>diux.mil</code> #118. <code>duo.nl</code>, which first showed up in my logs on November 28th, is #381 on Akamai and about #38,000 on Tranco.</p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AkaRank position over time for asjo.org, look.com, fnop.net and uwgb.edu, with asjo.org reaching #34 in January 2026" style="font-family:monospace"><style>@keyframes dr{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}@keyframes ap{0%,60%{opacity:0}100%{opacity:1}}</style><line x1="70" y1="30.0" x2="610" y2="30.0" stroke="#222"/><text x="62.0" y="34.0" font-size="11" fill="#555" text-anchor="end">#1</text><line x1="70" y1="71.7" x2="610" y2="71.7" stroke="#222"/><text x="62.0" y="75.7" font-size="11" fill="#555" text-anchor="end">#10</text><line x1="70" y1="113.3" x2="610" y2="113.3" stroke="#222"/><text x="62.0" y="117.3" font-size="11" fill="#555" text-anchor="end">#100</text><line x1="70" y1="155.0" x2="610" y2="155.0" stroke="#222"/><text x="62.0" y="159.0" font-size="11" fill="#555" text-anchor="end">#1K</text><line x1="70" y1="196.7" x2="610" y2="196.7" stroke="#222"/><text x="62.0" y="200.7" font-size="11" fill="#555" text-anchor="end">#10K</text><line x1="70" y1="238.3" x2="610" y2="238.3" stroke="#222"/><text x="62.0" y="242.3" font-size="11" fill="#555" text-anchor="end">#100K</text><line x1="70" y1="280.0" x2="610" y2="280.0" stroke="#222"/><text x="62.0" y="284.0" font-size="11" fill="#555" text-anchor="end">#1M</text><text x="111.1" y="298.0" font-size="11" fill="#555" text-anchor="middle">Dec</text><text x="196.1" y="298.0" font-size="11" fill="#555" text-anchor="middle">Feb</text><text x="277.0" y="298.0" font-size="11" fill="#555" text-anchor="middle">Apr</text><text x="360.6" y="298.0" font-size="11" fill="#555" text-anchor="middle">Jun</text><text x="444.2" y="298.0" font-size="11" fill="#555" text-anchor="middle">Aug</text><text x="527.8" y="298.0" font-size="11" fill="#555" text-anchor="middle">Oct</text><path d="M86.4,140.4 L183.8,93.8 L233.1,147.1 L301.6,180.4 L485.3,159.3 L529.1,246.4 L596.3,195.3" fill="none" stroke="#d8a" stroke-width="2" stroke-dasharray="1200" style="animation:dr 3s 0.0s both ease-in-out"/><circle cx="86.4" cy="140.4" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="183.8" cy="93.8" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="233.1" cy="147.1" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="301.6" cy="180.4" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="485.3" cy="159.3" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="529.1" cy="246.4" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><circle cx="596.3" cy="195.3" r="3" fill="#d8a" style="animation:ap 3s 0.0s both"/><text x="604.3" y="217.3" font-size="12" fill="#d8a" text-anchor="start" style="animation:ap 3s 0.0s both">asjo.org</text><path d="M183.8,249.7 L301.6,205.4 L529.1,258.0 L596.3,194.9" fill="none" stroke="#8dc" stroke-width="2" stroke-dasharray="1200" style="animation:dr 3s 0.4s both ease-in-out"/><circle cx="183.8" cy="249.7" r="3" fill="#8dc" style="animation:ap 3s 0.4s both"/><circle cx="301.6" cy="205.4" r="3" fill="#8dc" style="animation:ap 3s 0.4s both"/><circle cx="529.1" cy="258.0" r="3" fill="#8dc" style="animation:ap 3s 0.4s both"/><circle cx="596.3" cy="194.9" r="3" fill="#8dc" style="animation:ap 3s 0.4s both"/><text x="604.3" y="203.9" font-size="12" fill="#8dc" text-anchor="start" style="animation:ap 3s 0.4s both">look.com</text><path d="M183.8,92.7 L301.6,125.9 L529.1,102.2 L596.3,188.2" fill="none" stroke="#dc8" stroke-width="2" stroke-dasharray="1200" style="animation:dr 3s 0.8s both ease-in-out"/><circle cx="183.8" cy="92.7" r="3" fill="#dc8" style="animation:ap 3s 0.8s both"/><circle cx="301.6" cy="125.9" r="3" fill="#dc8" style="animation:ap 3s 0.8s both"/><circle cx="529.1" cy="102.2" r="3" fill="#dc8" style="animation:ap 3s 0.8s both"/><circle cx="596.3" cy="188.2" r="3" fill="#dc8" style="animation:ap 3s 0.8s both"/><text x="604.3" y="184.2" font-size="12" fill="#dc8" text-anchor="start" style="animation:ap 3s 0.8s both">fnop.net</text><path d="M183.8,131.6 L301.6,120.9 L529.1,121.4 L596.3,107.9" fill="none" stroke="#888" stroke-width="2" stroke-dasharray="1200" style="animation:dr 3s 1.2s both ease-in-out"/><circle cx="183.8" cy="131.6" r="3" fill="#888" style="animation:ap 3s 1.2s both"/><circle cx="301.6" cy="120.9" r="3" fill="#888" style="animation:ap 3s 1.2s both"/><circle cx="529.1" cy="121.4" r="3" fill="#888" style="animation:ap 3s 1.2s both"/><circle cx="596.3" cy="107.9" r="3" fill="#888" style="animation:ap 3s 1.2s both"/><text x="604.3" y="111.9" font-size="12" fill="#888" text-anchor="start" style="animation:ap 3s 1.2s both">uwgb.edu</text><text x="183.8" y="83.8" font-size="12" fill="#d8a" text-anchor="middle">#34</text><text x="70.0" y="18.0" font-size="12" fill="#888" text-anchor="start">Akamai AkaRank position, top of the chart is #1</text></svg>
+</figure>
+
+<p><code>look.com</code> and <code>asjo.org</code> barely register anywhere else. <code>asjo.org</code> sat in the bottom half of Cloudflare Radar's top million for 9 weeks between May and October, and <code>look.com</code> made Tranco's top million at times this year, never higher than #672,996, and Cloudflare's for one week in March. Quad9 publishes a daily top 500 from its own resolvers, and list names turn up there too: <code>fnop.net</code> on 11 days, four of them between April 25th and 30th, <code>dhitc.com</code> every day from October 4th to 22nd, and <code>mjyule.top</code> three times in January and February. Names this small have no business in the 500 most queried names on a large public resolver.</p>
+
+<h2>One Week in October</h2>
+
+<p>The clearest example is from October. Here is one week, broken down by which of my nodes saw the queries:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Domain</th><th>Nodes</th><th>Queries per node</th></tr>
+	<tr><td><code>isc.org</code></td><td>Several nodes</td><td>3.20M to 3.39M</td></tr>
+	<tr><td><code>look.com</code></td><td>Several nodes</td><td>3.23M to 3.39M</td></tr>
+	<tr><td><code>asjo.org</code></td><td>One node</td><td>3.39M</td></tr>
+</table>
+</div>
+
+<p>All of them start on October 23rd at 02:00 UTC and stop on October 30th at about 02:00, seven days later. An hour later <code>paypal.com</code> picks up on another node. Each node carried one main domain, and <code>asjo.org</code> got exactly one node.</p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hourly queries on nine honeypot nodes during October 23 to 30, the lines for isc.org, look.com and asjo.org overlapping almost exactly" style="font-family:monospace"><style>@keyframes dr{from{stroke-dashoffset:3000}to{stroke-dashoffset:0}}</style><line x1="60" y1="260.0" x2="700" y2="260.0" stroke="#222"/><text x="52.0" y="264.0" font-size="11" fill="#555" text-anchor="end">0</text><line x1="60" y1="183.3" x2="700" y2="183.3" stroke="#222"/><text x="52.0" y="187.3" font-size="11" fill="#555" text-anchor="end">100K</text><line x1="60" y1="106.7" x2="700" y2="106.7" stroke="#222"/><text x="52.0" y="110.7" font-size="11" fill="#555" text-anchor="end">200K</text><line x1="60" y1="30.0" x2="700" y2="30.0" stroke="#222"/><text x="52.0" y="34.0" font-size="11" fill="#555" text-anchor="end">300K</text><line x1="60.0" y1="30" x2="60.0" y2="260" stroke="#1a1a1a"/><text x="60.0" y="278.0" font-size="10" fill="#555" text-anchor="middle">Fri 23</text><line x1="148.3" y1="30" x2="148.3" y2="260" stroke="#1a1a1a"/><text x="148.3" y="278.0" font-size="10" fill="#555" text-anchor="middle">Sat 24</text><line x1="236.6" y1="30" x2="236.6" y2="260" stroke="#1a1a1a"/><text x="236.6" y="278.0" font-size="10" fill="#555" text-anchor="middle">Sun 25</text><line x1="324.8" y1="30" x2="324.8" y2="260" stroke="#1a1a1a"/><text x="324.8" y="278.0" font-size="10" fill="#555" text-anchor="middle">Mon 26</text><line x1="413.1" y1="30" x2="413.1" y2="260" stroke="#1a1a1a"/><text x="413.1" y="278.0" font-size="10" fill="#555" text-anchor="middle">Tue 27</text><line x1="501.4" y1="30" x2="501.4" y2="260" stroke="#1a1a1a"/><text x="501.4" y="278.0" font-size="10" fill="#555" text-anchor="middle">Wed 28</text><line x1="589.7" y1="30" x2="589.7" y2="260" stroke="#1a1a1a"/><text x="589.7" y="278.0" font-size="10" fill="#555" text-anchor="middle">Thu 29</text><line x1="677.9" y1="30" x2="677.9" y2="260" stroke="#1a1a1a"/><text x="677.9" y="278.0" font-size="10" fill="#555" text-anchor="middle">Fri 30</text><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.8 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,244.0 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.5 L159.3,233.3 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.4 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.5 L221.8,256.4 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,259.0 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.4 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.5 L387.4,259.0 L391.0,259.0 L394.7,257.9 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.0 L413.1,254.4 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.4 L442.5,253.2 L446.2,243.6 L449.9,246.0 L453.6,245.4 L457.2,245.2 L460.9,244.8 L464.6,247.1 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.8 L508.7,247.2 L512.4,246.2 L516.1,246.4 L519.8,203.6 L523.4,124.7 L527.1,33.0 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.0 L549.2,217.0 L552.9,178.6 L556.6,111.1 L560.2,182.8 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.1 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.8 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.7 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#dc8" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.00s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.3 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.7 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.3 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.5 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.4 L221.8,256.5 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.5 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,258.9 L339.5,259.8 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.3 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.5 L387.4,259.0 L391.0,259.0 L394.7,258.0 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.5 L413.1,254.3 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.4 L442.5,253.2 L446.2,243.6 L449.9,246.0 L453.6,245.3 L457.2,245.2 L460.9,244.9 L464.6,247.1 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.7 L508.7,247.2 L512.4,246.1 L516.1,246.4 L519.8,203.5 L523.4,124.7 L527.1,33.0 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.0 L549.2,217.0 L552.9,178.6 L556.6,111.1 L560.2,182.9 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.0 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.0 L633.8,114.9 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.7 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#dc8" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.15s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.7 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.3 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.5 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.5 L221.8,256.4 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.5 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.3 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,259.0 L339.5,259.8 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.3 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,257.9 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.5 L413.1,254.3 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.7 L442.5,253.3 L446.2,243.7 L449.9,246.0 L453.6,245.4 L457.2,245.2 L460.9,244.8 L464.6,247.0 L468.3,245.0 L472.0,245.1 L475.6,242.0 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.8 L508.7,247.1 L512.4,246.1 L516.1,246.4 L519.8,203.5 L523.4,124.6 L527.1,32.9 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.6 L545.5,115.1 L549.2,217.0 L552.9,178.6 L556.6,111.1 L560.2,182.9 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.0 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.9 L637.5,110.6 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.6 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#8dc" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.30s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.8 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,244.0 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.2 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.4 L196.1,259.1 L199.8,255.3 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.6 L221.8,256.4 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.8 L313.8,249.5 L317.5,256.3 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,258.9 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.2 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.3 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.5 L387.4,259.0 L391.0,259.0 L394.7,257.9 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.5 L413.1,254.3 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.9 L442.5,253.2 L446.2,243.6 L449.9,246.0 L453.6,245.3 L457.2,245.2 L460.9,244.8 L464.6,247.1 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,246.0 L508.7,247.2 L512.4,246.1 L516.1,246.4 L519.8,203.4 L523.4,124.7 L527.1,32.9 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.6 L545.5,115.0 L549.2,216.9 L552.9,178.6 L556.6,111.0 L560.2,182.8 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.0 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.8 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.6 L659.5,259.9 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#8dc" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.45s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.8 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.3 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.2 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.4 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.6 L221.8,256.6 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.3 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,259.0 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.3 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,258.0 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.0 L413.1,254.4 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,260.0 L438.9,259.4 L442.5,253.3 L446.2,243.7 L449.9,246.0 L453.6,245.3 L457.2,245.2 L460.9,244.8 L464.6,247.1 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,246.6 L508.7,247.2 L512.4,246.2 L516.1,246.4 L519.8,203.4 L523.4,124.6 L527.1,32.9 L530.8,173.0 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.0 L549.2,217.0 L552.9,178.6 L556.6,111.1 L560.2,182.8 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.0 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.7 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.6 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#dc8" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.60s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.3 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.7 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,236.0 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.2 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.5 L196.1,259.1 L199.8,255.3 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.5 L221.8,256.4 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,259.0 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.4 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,257.9 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.0 L413.1,254.4 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,260.0 L438.9,260.0 L442.5,257.4 L446.2,243.6 L449.9,246.0 L453.6,245.4 L457.2,245.2 L460.9,244.9 L464.6,247.1 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.6 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.8 L508.7,247.2 L512.4,246.1 L516.1,246.4 L519.8,203.5 L523.4,124.8 L527.1,33.4 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.8 L545.5,115.1 L549.2,216.9 L552.9,178.6 L556.6,111.3 L560.2,182.9 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.1 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.9 L637.5,110.8 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.6 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#8dc" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.75s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.9 L93.1,250.8 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.3 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.2 L133.6,235.9 L137.2,236.1 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.2 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.6 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.5 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,255.7 L221.8,255.7 L225.5,258.4 L229.2,258.2 L232.9,258.5 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.5 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.7 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,258.2 L324.8,257.8 L328.5,258.2 L332.2,259.7 L335.9,259.0 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.3 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,258.0 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.0 L413.1,253.6 L416.8,259.2 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.4 L442.5,253.2 L446.2,243.4 L449.9,253.1 L453.6,245.3 L457.2,245.1 L460.9,244.8 L464.6,247.0 L468.3,244.9 L472.0,245.1 L475.6,241.8 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.7 L508.7,246.0 L512.4,244.8 L516.1,245.2 L519.8,228.0 L523.4,214.4 L527.1,43.7 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.1 L549.2,217.0 L552.9,178.6 L556.6,111.0 L560.2,182.9 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.0 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.8 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.7 L659.5,259.8 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.3 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#8dc" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 0.90s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.8 L93.1,250.7 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,243.9 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,235.9 L137.2,236.1 L140.9,242.5 L144.6,243.2 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.3 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.4 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.5 L221.8,256.5 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.6 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,258.9 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.4 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,257.9 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,257.0 L413.1,254.4 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.7 L442.5,260.0 L446.2,260.0 L449.9,260.0 L453.6,260.0 L457.2,260.0 L460.9,260.0 L464.6,260.0 L468.3,260.0 L472.0,260.0 L475.6,256.8 L479.3,239.0 L483.0,240.9 L486.7,244.8 L490.3,244.6 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.8 L508.7,247.2 L512.4,246.2 L516.1,246.4 L519.8,203.4 L523.4,124.7 L527.1,32.9 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.0 L549.2,217.0 L552.9,178.5 L556.6,111.2 L560.2,182.8 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.1 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.8 L637.5,110.8 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.7 L659.5,259.9 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#dc8" stroke-width="1.2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 1.05s both linear"/><path d="M60.0,260.0 L63.7,260.0 L67.4,255.4 L71.0,253.2 L74.7,252.5 L78.4,253.2 L82.1,253.0 L85.7,253.0 L89.4,251.8 L93.1,250.8 L96.8,253.0 L100.5,252.6 L104.1,252.3 L107.8,251.6 L111.5,244.0 L115.2,243.2 L118.9,243.7 L122.5,244.2 L126.2,237.5 L129.9,243.5 L133.6,235.9 L137.2,236.0 L140.9,242.5 L144.6,243.3 L148.3,243.3 L152.0,235.0 L155.6,237.6 L159.3,233.3 L163.0,223.8 L166.7,231.8 L170.3,244.2 L174.0,247.7 L177.7,244.0 L181.4,244.5 L185.1,249.9 L188.7,259.1 L192.4,257.5 L196.1,259.1 L199.8,255.4 L203.4,256.9 L207.1,258.4 L210.8,259.7 L214.5,256.6 L218.2,256.4 L221.8,256.4 L225.5,258.4 L229.2,258.2 L232.9,258.6 L236.6,258.5 L240.2,260.0 L243.9,260.0 L247.6,257.6 L251.3,260.0 L254.9,258.9 L258.6,259.6 L262.3,258.8 L266.0,258.5 L269.7,260.0 L273.3,254.3 L277.0,252.6 L280.7,252.6 L284.4,252.2 L288.0,256.5 L291.7,258.7 L295.4,259.8 L299.1,258.5 L302.8,254.9 L306.4,258.0 L310.1,251.9 L313.8,249.5 L317.5,256.4 L321.1,259.1 L324.8,257.9 L328.5,258.2 L332.2,259.7 L335.9,258.9 L339.5,259.7 L343.2,259.3 L346.9,259.7 L350.6,258.1 L354.3,259.8 L357.9,259.9 L361.6,254.7 L365.3,257.4 L369.0,260.0 L372.6,238.0 L376.3,239.1 L380.0,225.5 L383.7,217.6 L387.4,259.0 L391.0,259.0 L394.7,258.0 L398.4,257.6 L402.1,258.8 L405.7,257.8 L409.4,256.6 L413.1,254.3 L416.8,260.0 L420.5,259.6 L424.1,260.0 L427.8,260.0 L431.5,260.0 L435.2,259.4 L438.9,259.7 L442.5,253.2 L446.2,243.6 L449.9,246.1 L453.6,245.4 L457.2,245.2 L460.9,244.8 L464.6,247.0 L468.3,245.0 L472.0,245.1 L475.6,241.9 L479.3,239.0 L483.0,241.0 L486.7,244.8 L490.3,244.5 L494.0,244.2 L497.7,244.1 L501.4,242.7 L505.1,244.7 L508.7,247.2 L512.4,246.2 L516.1,246.4 L519.8,203.5 L523.4,124.7 L527.1,32.9 L530.8,172.9 L534.5,259.6 L538.2,243.6 L541.8,114.7 L545.5,115.1 L549.2,217.0 L552.9,178.6 L556.6,111.1 L560.2,182.8 L563.9,258.5 L567.6,260.0 L571.3,259.7 L574.9,254.5 L578.6,258.9 L582.3,259.3 L586.0,259.1 L589.7,259.1 L593.3,258.5 L597.0,259.4 L600.7,258.6 L604.4,258.9 L608.0,259.9 L611.7,259.7 L615.4,259.8 L619.1,260.0 L622.8,260.0 L626.4,260.0 L630.1,232.1 L633.8,114.8 L637.5,110.7 L641.1,260.0 L644.8,258.5 L648.5,254.8 L652.2,256.6 L655.9,259.6 L659.5,259.9 L663.2,259.9 L666.9,259.9 L670.6,260.0 L674.3,260.0 L677.9,260.0 L681.6,258.5 L685.3,254.2 L689.0,260.0 L692.6,260.0 L696.3,260.0" fill="none" stroke="#d8a" stroke-width="2" stroke-opacity=".85" stroke-dasharray="3000" style="animation:dr 4s 1.20s both linear"/><rect x="72" y="32" width="10" height="10" fill="#dc8"/><text x="88.0" y="41.0" font-size="11" fill="#ccc" text-anchor="start">isc.org (several nodes)</text><rect x="72" y="48" width="10" height="10" fill="#8dc"/><text x="88.0" y="57.0" font-size="11" fill="#ccc" text-anchor="start">look.com (several nodes)</text><rect x="72" y="64" width="10" height="10" fill="#d8a"/><text x="88.0" y="73.0" font-size="11" fill="#ccc" text-anchor="start">asjo.org (1 node)</text><text x="60.0" y="18.0" font-size="12" fill="#888" text-anchor="start">queries per hour on each node, October 23rd to 30th</text></svg>
+</figure>
+
+<p>The hourly numbers are the striking part. They swing wildly, yet the nodes stay in lockstep:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Hour</th><th>Node A</th><th>Node B</th><th>Node C</th></tr>
+	<tr><td>Quiet</td><td>1,122</td><td>1,131</td><td>1,131</td></tr>
+	<tr><td>Medium</td><td>47,242</td><td>47,249</td><td>47,263</td></tr>
+	<tr><td>Peak</td><td>296,241</td><td>296,164</td><td>296,138</td></tr>
+</table>
+</div>
+
+<p>That is not a pile of unrelated clients. It looks like one sender spreading packets evenly over a list of reflectors, with a domain assigned to each one.</p>
+
+<h2>The Source Ports</h2>
+
+<p>The October <code>asjo.org</code> traffic came from 1,510 sources. 365 of them used random source ports and made up 89% of the volume. Another 250 used one fixed port for their entire run:</p>
+
+<ul>
+	<li><code>9001</code>, <code>443</code>, <code>80</code> and <code>22</code></li>
+	<li><code>10000</code>, <code>10100</code>, <code>10200</code>, <code>10300</code> and <code>10400</code></li>
+	<li><code>7777</code>, <code>28015</code> and <code>30120</code>, which are common game server ports</li>
+</ul>
+
+<p>Those look like services, not clients. <code>154.19.144.131</code> and <code>154.19.144.132</code> each sent about 57,000 queries from port <code>9001</code> within the same 36 minutes. That is a spoofed victim and a chosen port, the same thing I wrote about in the <code>.sl</code> post, and it is how reflection traffic behaves.</p>
+
+<p>The random ports are not really random either. <code>47.84.74.35</code> sent 8.85 million queries from exactly 32,768 source ports: every odd number from 1 to 65535, and not one even number. Many of the other big sources stop at about 32,700 ports, which suggests the same thing. Real random ports would be about half even.</p>
+
+<p>Across all of the traffic, the sources split like this:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Mode</th><th>Sources</th><th>Queries</th></tr>
+	<tr><td>One fixed port</td><td>5,074</td><td>3.95 billion</td></tr>
+	<tr><td>1,000+ ports</td><td>1,471</td><td>528.0 million</td></tr>
+	<tr><td>In between</td><td>7,291</td><td>9.9 million</td></tr>
+</table>
+</div>
+
+<p>The public <a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23"><code>dns.c</code></a> takes one fixed port on the command line, sets the TTL to the maximum and leaves the UDP checksum at 0. That fits Ullrich's packet, which had a TTL of 242 and a zero checksum. It does not fit mine. My honeypots started logging IP and UDP headers on November 6th, and since then 320,930,496 of 320,931,356 queries with ID <code>17767</code> carried a valid UDP checksum, fixed-port and random-port alike. The 860 that did not belong to an unrelated flood with random IDs, which lands on <code>17767</code> about once every 65,536 packets by chance. The TTL still arrives between 235 and 246, so it starts at 255, and the don't-fragment bit is clear on 99.3% of them.</p>
+
+<p>The headers add one more oddity. In a random sample of 10,000 flood packets, every source port was odd, and so was every IP ID. Both fields have their low bit stuck at 1. The public file has no odd-port logic, so whatever sends this today is modified or different.</p>
+
+<p>The same <code>0x4567</code> payload also sits in <a href="https://github.com/MatrixTM/MHDDoS">MHDDoS</a>, a popular public DDoS tool, since February 2022. It builds packets with TTL 255, a computed checksum and DF clear, and pins the source port to the victim's port. That fits the fixed-port traffic. It only knows <code>sl.</code> and has no odd-port logic either, so it does not explain the rest.</p>
+
+<h2>One Address, Every Node</h2>
+
+<p>One source does not fit the flood pattern at all: <code>141.98.83.48</code>, on Flyservers <i>(AS209588)</i>. It first appears on February 26th and is still sending today. Since August it has hit all of my nodes almost evenly, and the volume stays tiny: about 60,700 <code>ANY</code> queries in total, against billions from the bursts.</p>
+
+<p>It accounts for every list-only query I sampled, and four different payloads arrive under its address:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>ID</th><th>Hex</th><th>Queries</th><th>Domains</th><th>EDNS</th><th>DO</th></tr>
+	<tr><td>17767</td><td>0x4567</td><td>58,943</td><td>96 domains</td><td>65535</td><td>Off</td></tr>
+	<tr><td>61928</td><td>0xf1e8</td><td>595</td><td><code>sl.</code></td><td>4096</td><td>On</td></tr>
+	<tr><td>50293</td><td>0xc475</td><td>594</td><td><code>.</code></td><td>9000</td><td>Off</td></tr>
+	<tr><td>1</td><td>0x1</td><td>595</td><td><code>higi.com</code></td><td>None logged</td><td>None logged</td></tr>
+</table>
+</div>
+
+<p>The last three started and stopped within the same minute. <code>61928</code> is also the ID behind the current <code>.sl</code> campaign: 4,515,881 of the 4,518,168 <code>ANY sl.</code> queries since August, advertising 4096 bytes with DO set wherever EDNS was logged, which matches how I described them in October.</p>
+
+<p>Unlike nearly everything else here, this address is probably real. It is testing reflectors, checking which open resolvers still answer and how big the answers are, so I call it the validator. A test like that is useless unless the answers come back to you. The <code>50293</code> probe, <code>ANY .</code> with a 9000 byte buffer, has the same ID, name and buffer size as the payload in a <a href="https://github.com/R00tS3c/DDOS-RootSec/blob/master/DDOS%20Scripts/L4/Compiled/Random%20stresser%20%231/dns_filter.php">leaked booter list filter</a>, a script that queries each reflector from the operator's own address, averages the reply size and keeps the ones that pass. It also runs SSH password guessing, which needs a full TCP connection and cannot be done from a forged address. That has put it on blocklist.de, DroneBL and ipsum, and the only open ports are SSH and a stock Apache page on Ubuntu.</p>
+
+<p>DNS is only part of its job. The SANS Internet Storm Center's sensors logged it on Friday, November 20th, walking UDP amplification ports one at a time from midnight: SSDP, then DNS from 00:23, then NTP, memcached, SNMP, chargen and WS-Discovery. <a href="https://dataplane.org/">Dataplane.org</a> lists it in its DNS feeds too. The address block is registered in Panama, but its upstreams are Romanian, a latency measurement puts it around Bucharest, and of my nodes it is closest to the one in Luxembourg.</p>
+
+<p>Its packets are not built by the flood code. The TTL starts at 255 and the checksum is valid, but its source ports and IP IDs split evenly between odd and even.</p>
+
+<p>Between the big sweeps it keeps a heartbeat. On 236 of the 253 days since March 23rd it has sent a handful of <code>ANY ferc.gov</code> queries, 12 to 26 a day, spread across my nodes. Lately they arrive every morning between 05:00 and 06:15 UTC. That is why <code>ferc.gov</code> sits well above the rest of the list in the domain table below.</p>
+
+<h2>One File, Copied Everywhere</h2>
+
+<p>The <code>.sl</code> packet carries an EDNS cookie, <code>c04ed388f7916bb6</code>, and it never changes. A cookie is supposed to be random. This one is typed into a public file: it is byte for byte in a <a href="https://github.com/lkxshaw1334/DDOS-Archive/blob/HEAD/Methods/Layer4/dns.c">2021 rewrite of Phenomite's <code>dns.c</code></a> <i>("Adapted by @Lupoii")</i>, which still carries the line <code>// Phenomite template begin</code>. The rewrite swapped <code>0x4567</code> for <code>0xf1e8</code>, dropped the buffer to 4096, turned on DO and AD, and hardcoded the cookie. <b>Both IDs in this post come from the same 2020 file.</b></p>
+
+<p>The packet is not just sitting in a repo. B-root, one of the internet's 13 root DNS servers, received it about 1.5 million times in two days of April 2025, cookie and all, according to the <a href="https://ant.isi.edu/datasets/">DITL</a> dataset. My honeypots received it again on December 1st, 2026, twenty months later, with nothing changed: same ID, same flags, same buffer, same cookie. The 4.5 million <code>ANY sl.</code> queries above match it in every field I was logging.</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Repo</th><th>File</th><th>Stars</th><th>Forks</th><th>Payload</th></tr>
+	<tr><td><a href="https://github.com/MatrixTM/MHDDoS">MatrixTM/MHDDoS</a></td><td><a href="https://github.com/MatrixTM/MHDDoS/blob/HEAD/start.py">start.py</a></td><td>17,098</td><td>3,666</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/R00tS3c/DDOS-RootSec">R00tS3c/DDOS-RootSec</a></td><td><a href="https://github.com/R00tS3c/DDOS-RootSec/blob/HEAD/DDOS%20Scripts/AMP%20Methods/Miscellaneous%20%28not%20worth%20individual%20mention%29/dns.c">dns.c</a></td><td>1,073</td><td>451</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/Phenomite/AMP-Research">Phenomite/AMP-Research</a></td><td><a href="https://github.com/Phenomite/AMP-Research/blob/HEAD/Miscellaneous%20%28not%20worth%20individual%20mention%29/dns.c">dns.c</a></td><td>395</td><td>98</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/lucthienphong1120/5xDDoS">lucthienphong1120/5xDDoS</a></td><td><a href="https://github.com/lucthienphong1120/5xDDoS/blob/HEAD/start.py">start.py</a></td><td>60</td><td>19</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/illusionsec/DDOS-archive">illusionsec/DDOS-archive</a></td><td><a href="https://github.com/illusionsec/DDOS-archive/blob/HEAD/leaks/filter_1.py">filter_1.py</a></td><td>47</td><td>22</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/kachayev/fiberfox">kachayev/fiberfox</a></td><td><a href="https://github.com/kachayev/fiberfox/blob/HEAD/fiberfox/main.py">main.py</a></td><td>33</td><td>5</td><td>0x4567</td></tr>
+	<tr><td><a href="https://github.com/Lomasterrrr/flood.c">Lomasterrrr/flood.c</a></td><td><a href="https://github.com/Lomasterrrr/flood.c/blob/HEAD/src/methods/udp_dns.c">udp_dns.c</a></td><td>11</td><td>3</td><td>0xf1e8</td></tr>
+	<tr><td><a href="https://github.com/ktbsolutions/amplification-scanner">ktbsolutions/amplification-scanner</a></td><td><a href="https://github.com/ktbsolutions/amplification-scanner/blob/HEAD/ampscan.py">ampscan.py</a></td><td>10</td><td>2</td><td>0xf1e8</td></tr>
+	<tr><td><a href="https://github.com/lkxshaw1334/DDOS-Archive">lkxshaw1334/DDOS-Archive</a></td><td><a href="https://github.com/lkxshaw1334/DDOS-Archive/blob/HEAD/Methods/Layer4/dns.c">dns.c</a></td><td>5</td><td>0</td><td>0xf1e8</td></tr>
+	<tr><td><a href="https://github.com/relx085/attack_scripts">relx085/attack_scripts</a></td><td><a href="https://github.com/relx085/attack_scripts/blob/HEAD/UDP/Amplifications/CIDR_Modified/dns_cidr.c">dns_cidr.c</a></td><td>2</td><td>3</td><td>0xf1e8</td></tr>
+	<tr><td><a href="https://github.com/God-SG/ZopzBackend">God-SG/ZopzBackend</a></td><td><a href="https://github.com/God-SG/ZopzBackend/blob/HEAD/Pfcloud/ampGod.py">ampGod.py</a></td><td>1</td><td>0</td><td>0xf1e8</td></tr>
+	<tr><td><a href="https://github.com/PhucAnhIT/DDoSPA">PhucAnhIT/DDoSPA</a></td><td><a href="https://github.com/PhucAnhIT/DDoSPA/blob/HEAD/L4/dns.c">dns.c</a></td><td>0</td><td>1</td><td>0xf1e8</td></tr>
+</table>
+</div>
+
+<p>In total I found it in about 109 repos on GitHub.</p>
+
+<h2>Every Friday</h2>
+
+<p>The timing is what ties it to the floods. Since April 17th it has swept my nodes every Friday, starting between 00:16 and 00:24 UTC. The start time creeps a little later each week, from 00:16:22 in April to 00:24:11 on November 27th, which looks like a job that starts at midnight and walks a growing list in order.</p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scatter of the Friday sweep start time from April to November 2026, drifting from 00:16 to 00:24 UTC" style="font-family:monospace"><style>@keyframes ap{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}</style><line x1="70" y1="220.0" x2="700" y2="220.0" stroke="#222"/><text x="62.0" y="224.0" font-size="11" fill="#555" text-anchor="end">00:16</text><line x1="70" y1="172.5" x2="700" y2="172.5" stroke="#222"/><text x="62.0" y="176.5" font-size="11" fill="#555" text-anchor="end">00:18</text><line x1="70" y1="125.0" x2="700" y2="125.0" stroke="#222"/><text x="62.0" y="129.0" font-size="11" fill="#555" text-anchor="end">00:20</text><line x1="70" y1="77.5" x2="700" y2="77.5" stroke="#222"/><text x="62.0" y="81.5" font-size="11" fill="#555" text-anchor="end">00:22</text><line x1="70" y1="30.0" x2="700" y2="30.0" stroke="#222"/><text x="62.0" y="34.0" font-size="11" fill="#555" text-anchor="end">00:24</text><text x="127.3" y="238.0" font-size="11" fill="#555" text-anchor="middle">May</text><text x="211.8" y="238.0" font-size="11" fill="#555" text-anchor="middle">Jun</text><text x="293.6" y="238.0" font-size="11" fill="#555" text-anchor="middle">Jul</text><text x="378.2" y="238.0" font-size="11" fill="#555" text-anchor="middle">Aug</text><text x="462.7" y="238.0" font-size="11" fill="#555" text-anchor="middle">Sep</text><text x="544.5" y="238.0" font-size="11" fill="#555" text-anchor="middle">Oct</text><text x="629.1" y="238.0" font-size="11" fill="#555" text-anchor="middle">Nov</text><circle cx="89.1" cy="211.3" r="4" fill="#8dc" style="transform-origin:89.1px 211.3px;animation:ap .4s 0.00s both"/><circle cx="108.2" cy="194.3" r="4" fill="#8dc" style="transform-origin:108.2px 194.3px;animation:ap .4s 0.12s both"/><circle cx="127.3" cy="192.7" r="4" fill="#8dc" style="transform-origin:127.3px 192.7px;animation:ap .4s 0.24s both"/><circle cx="146.4" cy="197.4" r="4" fill="#8dc" style="transform-origin:146.4px 197.4px;animation:ap .4s 0.36s both"/><circle cx="184.5" cy="196.6" r="4" fill="#8dc" style="transform-origin:184.5px 196.6px;animation:ap .4s 0.48s both"/><circle cx="203.6" cy="190.3" r="4" fill="#8dc" style="transform-origin:203.6px 190.3px;animation:ap .4s 0.60s both"/><circle cx="241.8" cy="177.2" r="4" fill="#8dc" style="transform-origin:241.8px 177.2px;animation:ap .4s 0.72s both"/><circle cx="260.9" cy="169.7" r="4" fill="#8dc" style="transform-origin:260.9px 169.7px;animation:ap .4s 0.84s both"/><circle cx="280.0" cy="161.0" r="4" fill="#8dc" style="transform-origin:280.0px 161.0px;animation:ap .4s 0.96s both"/><circle cx="299.1" cy="153.9" r="4" fill="#8dc" style="transform-origin:299.1px 153.9px;animation:ap .4s 1.08s both"/><circle cx="318.2" cy="127.4" r="4" fill="#8dc" style="transform-origin:318.2px 127.4px;animation:ap .4s 1.20s both"/><circle cx="375.5" cy="130.9" r="4" fill="#8dc" style="transform-origin:375.5px 130.9px;animation:ap .4s 1.32s both"/><circle cx="394.5" cy="127.8" r="4" fill="#8dc" style="transform-origin:394.5px 127.8px;animation:ap .4s 1.44s both"/><circle cx="413.6" cy="122.6" r="4" fill="#8dc" style="transform-origin:413.6px 122.6px;animation:ap .4s 1.56s both"/><circle cx="432.7" cy="113.1" r="4" fill="#8dc" style="transform-origin:432.7px 113.1px;animation:ap .4s 1.68s both"/><circle cx="451.8" cy="103.6" r="4" fill="#8dc" style="transform-origin:451.8px 103.6px;animation:ap .4s 1.80s both"/><circle cx="470.9" cy="104.8" r="4" fill="#8dc" style="transform-origin:470.9px 104.8px;animation:ap .4s 1.92s both"/><circle cx="490.0" cy="87.4" r="4" fill="#8dc" style="transform-origin:490.0px 87.4px;animation:ap .4s 2.04s both"/><circle cx="585.5" cy="59.3" r="4" fill="#8dc" style="transform-origin:585.5px 59.3px;animation:ap .4s 2.16s both"/><circle cx="604.5" cy="51.4" r="4" fill="#8dc" style="transform-origin:604.5px 51.4px;animation:ap .4s 2.28s both"/><circle cx="623.6" cy="45.4" r="4" fill="#8dc" style="transform-origin:623.6px 45.4px;animation:ap .4s 2.40s both"/><circle cx="661.8" cy="44.6" r="4" fill="#8dc" style="transform-origin:661.8px 44.6px;animation:ap .4s 2.52s both"/><circle cx="680.9" cy="35.9" r="4" fill="#8dc" style="transform-origin:680.9px 35.9px;animation:ap .4s 2.64s both"/><circle cx="700.0" cy="25.6" r="4" fill="#8dc" style="transform-origin:700.0px 25.6px;animation:ap .4s 2.76s both"/><text x="70.0" y="18.0" font-size="12" fill="#888" text-anchor="start">when the Friday sweep first reaches my nodes, UTC</text></svg>
+</figure>
+
+<p>The heavy bursts start and stop on those Fridays:</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Friday sweep</th><th>What followed</th></tr>
+	<tr><td>August 21st</td><td>Heavy traffic from 00:26</td></tr>
+	<tr><td>September 4th</td><td>Heavy traffic from 00:26</td></tr>
+	<tr><td>October 23rd</td><td>Week-long flood from 02:00, ended at the next sweep on October 30th</td></tr>
+	<tr><td>November 13th</td><td>Week-long <code>look.com</code> and <code>paypal.com</code> flood from 02:44</td></tr>
+	<tr><td>November 20th</td><td>That flood ended at 02:24</td></tr>
+	<tr><td>November 27th</td><td><code>isc.org</code> flood from 02:27, nine minutes after the sweep finished</td></tr>
+</table>
+</div>
+
+<p>November 13th shows the whole cycle. Every node got exactly 291 probe packets: 113 names, malformed packets, all four IDs. That included <code>paypal.com</code> at 00:44 and <code>look.com</code> at 01:14 on every node. At 02:44 the flood started on exactly those two names, and over the next week it put 321.6 million queries through a handful of my nodes, each carrying exactly one name. Some got <code>look.com</code>, the others <code>paypal.com</code>, and the rest only ever saw the probes.</p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The weekly cycle: the validator probes every node, then the flood sender uses a few nodes with one name each to hit a victim" style="font-family:monospace"><style>@keyframes probe{0%,4%{opacity:0}6%,30%{opacity:1}34%,100%{opacity:0}}@keyframes fl{0%,40%{opacity:0}44%,92%{opacity:1}96%,100%{opacity:0}}@keyframes ph1{0%,4%{opacity:0}6%,32%{opacity:1}36%,100%{opacity:0}}@keyframes ph2{0%,40%{opacity:0}44%,92%{opacity:1}96%,100%{opacity:0}}@keyframes mv{from{offset-distance:0%}to{offset-distance:100%}}</style><rect x="20" y="72" width="140" height="36" fill="#111" stroke="#8dc"/><text x="90.0" y="88.0" font-size="12" fill="#8dc" text-anchor="middle">validator</text><text x="90.0" y="102.0" font-size="10" fill="#888" text-anchor="middle">141.98.83.48</text><rect x="20" y="222" width="140" height="36" fill="#111" stroke="#d8a"/><text x="90.0" y="238.0" font-size="12" fill="#d8a" text-anchor="middle">flood sender</text><text x="90.0" y="252.0" font-size="10" fill="#888" text-anchor="middle">forges victim IPs</text><rect x="570" y="147" width="120" height="36" fill="#111" stroke="#dc8"/><text x="630.0" y="163.0" font-size="12" fill="#dc8" text-anchor="middle">victim</text><text x="630.0" y="177.0" font-size="10" fill="#888" text-anchor="middle">gets the answers</text><rect x="354" y="25.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="30.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="40.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="45.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="45.5" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="45.5" x2="570" y2="165" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="40.5" width="12" height="10" fill="#8dc" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="56.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="61.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="71.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="76.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="76.5" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="76.5" x2="570" y2="165" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="71.5" width="12" height="10" fill="#8dc" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="87.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="92.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="102.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="107.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="107.5" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="107.5" x2="570" y2="165" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="102.5" width="12" height="10" fill="#d8a" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="118.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="123.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="133.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="138.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="149.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="154.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="154.0" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="154.0" x2="570" y2="165" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="149.0" width="12" height="10" fill="#8dc" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="164.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="169.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="180.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="185.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="185.0" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="185.0" x2="570" y2="165" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="180.0" width="12" height="10" fill="#d8a" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="195.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="200.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="211.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="216.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="216.0" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="216.0" x2="570" y2="165" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="211.0" width="12" height="10" fill="#8dc" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="226.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="231.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="242.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="247.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="247.0" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="247.0" x2="570" y2="165" stroke="#d8a" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="242.0" width="12" height="10" fill="#d8a" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="257.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="262.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><rect x="354" y="273.0" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="278.0" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><line x1="160" y1="240" x2="354" y2="278.0" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><line x1="366" y1="278.0" x2="570" y2="165" stroke="#8dc" stroke-opacity=".6" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="273.0" width="12" height="10" fill="#8dc" style="animation:fl 10s infinite;opacity:0"/><rect x="354" y="288.5" width="12" height="10" fill="#1a1a1a" stroke="#555"/><line x1="160" y1="90" x2="354" y2="293.5" stroke="#8dc" stroke-opacity=".5" style="animation:probe 10s infinite;opacity:0"/><text x="360.0" y="16.0" font-size="11" fill="#888" text-anchor="middle">my nodes</text><text x="360.0" y="322.0" font-size="11" fill="#888" text-anchor="middle"></text><g style="animation:ph1 10s infinite;opacity:0"><text x="20.0" y="322.0" font-size="12" fill="#8dc" text-anchor="start">Friday 00:16 UTC: 291 probes to every node, every name</text></g><g style="animation:ph2 10s infinite;opacity:0"><text x="20.0" y="322.0" font-size="12" fill="#d8a" text-anchor="start">then a week of floods: a few nodes, one name each</text><text x="560.0" y="322.0" font-size="11" fill="#8dc" text-anchor="start">look.com</text><text x="640.0" y="322.0" font-size="11" fill="#d8a" text-anchor="start">paypal.com</text></g></svg>
+</figure>
+
+<p>On November 20th the sweep only probed a couple of my nodes, and two hours later the flood stopped. For a week it looked like the rest had been dropped from the list. Then on November 27th the sweep came back to every node, 291 probes each, all 113 names, with <code>isc.org</code> probed at 00:30. The sweep finished at 02:18. At 02:27 an <code>isc.org</code> flood started.</p>
+
+<p>This time it did not spread one name per node. Almost all of it, 40.8 million queries by November 30th, went to a single nameserver in Las Vegas, arriving at TTL 238 and 239 like every flood before it, with the same odd source ports and odd IP IDs. A low background of about 45,000 queries an hour ran the whole time, with three big bursts on top: the afternoon of the 27th, the evening of the 28th and the morning of the 29th. Each burst was one or two victims, a hosting server at Namecheap, PDR, 20i or the Kenya Education Network, and each one lasted about 150 to 170 minutes.</p>
+
+<p>The flood also comes from somewhere else. The IP TTL a node sees for a given sender depends on the path, not on the forged address. Across thousands of different victims the flood arrives with the same TTLs at each node: 238 or 239 in Las Vegas, and 246 on 99.8% of packets in New York. The probes arrive in New York at 235 to 237. Thousands of forged sources come from one to three sending machines, and those are not the machine doing the testing.</p>
+
+<figure class="viz">
+<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hop counts from TTL: the flood sender is 9 hops from the New York node, the validator 19; they are different machines" style="font-family:monospace"><style>@keyframes gw{from{transform:scaleX(0)}to{transform:scaleX(1)}}</style><text x="120.0" y="22.0" font-size="12" fill="#888" text-anchor="start">routers between sender and node (255 minus the TTL that arrives)</text><text x="110.0" y="56.0" font-size="12" fill="#ccc" text-anchor="end">New York</text><rect x="120" y="40" width="198.0" height="10" fill="#d8a" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.00s both ease-out"/><text x="324.0" y="49.0" font-size="10" fill="#d8a" text-anchor="start">9</text><rect x="120" y="52" width="418.0" height="10" fill="#8dc" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.00s both ease-out"/><text x="544.0" y="61.0" font-size="10" fill="#8dc" text-anchor="start">19</text><text x="110.0" y="92.0" font-size="12" fill="#ccc" text-anchor="end">Las Vegas</text><rect x="120" y="76" width="363.0" height="10" fill="#d8a" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.15s both ease-out"/><text x="489.0" y="85.0" font-size="10" fill="#d8a" text-anchor="start">16.5</text><rect x="120" y="88" width="374.0" height="10" fill="#8dc" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.15s both ease-out"/><text x="500.0" y="97.0" font-size="10" fill="#8dc" text-anchor="start">17</text><text x="110.0" y="128.0" font-size="12" fill="#ccc" text-anchor="end">Luxembourg</text><text x="124.0" y="121.0" font-size="9" fill="#555" text-anchor="start">no flood</text><rect x="120" y="124" width="330.0" height="10" fill="#8dc" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.30s both ease-out"/><text x="456.0" y="133.0" font-size="10" fill="#8dc" text-anchor="start">15</text><text x="110.0" y="164.0" font-size="12" fill="#ccc" text-anchor="end">Node X</text><rect x="120" y="148" width="374.0" height="10" fill="#d8a" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.45s both ease-out"/><text x="500.0" y="157.0" font-size="10" fill="#d8a" text-anchor="start">17</text><rect x="120" y="160" width="418.0" height="10" fill="#8dc" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.45s both ease-out"/><text x="544.0" y="169.0" font-size="10" fill="#8dc" text-anchor="start">19</text><text x="110.0" y="200.0" font-size="12" fill="#ccc" text-anchor="end">Node Y</text><rect x="120" y="184" width="286.0" height="10" fill="#d8a" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.60s both ease-out"/><text x="412.0" y="193.0" font-size="10" fill="#d8a" text-anchor="start">13</text><rect x="120" y="196" width="418.0" height="10" fill="#8dc" fill-opacity=".85" style="transform-origin:120px 0;transform-box:view-box;animation:gw 1s 0.60s both ease-out"/><text x="544.0" y="205.0" font-size="10" fill="#8dc" text-anchor="start">19</text><rect x="500" y="225" width="10" height="10" fill="#d8a"/><text x="516.0" y="234.0" font-size="11" fill="#ccc" text-anchor="start">flood</text><rect x="580" y="225" width="10" height="10" fill="#8dc"/><text x="596.0" y="234.0" font-size="11" fill="#ccc" text-anchor="start">validator</text></svg>
+</figure>
+
+<h2>The Numbers</h2>
+
+<figure class="viz">
+<svg viewBox="0 0 720 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Histogram of attack lengths per victim: spikes at exactly 10, 60, 120 and 150 minutes" style="font-family:monospace"><style>@keyframes gr{from{transform:scaleY(0)}to{transform:scaleY(1)}}</style><line x1="50" y1="250.0" x2="700" y2="250.0" stroke="#222"/><text x="42.0" y="254.0" font-size="11" fill="#555" text-anchor="end">0</text><line x1="50" y1="188.2" x2="700" y2="188.2" stroke="#222"/><text x="42.0" y="192.2" font-size="11" fill="#555" text-anchor="end">10</text><line x1="50" y1="126.5" x2="700" y2="126.5" stroke="#222"/><text x="42.0" y="130.5" font-size="11" fill="#555" text-anchor="end">20</text><line x1="50" y1="64.7" x2="700" y2="64.7" stroke="#222"/><text x="42.0" y="68.7" font-size="11" fill="#555" text-anchor="end">30</text><text x="50.0" y="268.0" font-size="11" fill="#555" text-anchor="middle">0m</text><text x="155.4" y="268.0" font-size="11" fill="#555" text-anchor="middle">30m</text><text x="260.8" y="268.0" font-size="11" fill="#555" text-anchor="middle">60m</text><text x="366.2" y="268.0" font-size="11" fill="#555" text-anchor="middle">90m</text><text x="471.6" y="268.0" font-size="11" fill="#555" text-anchor="middle">120m</text><text x="577.0" y="268.0" font-size="11" fill="#555" text-anchor="middle">150m</text><text x="682.4" y="268.0" font-size="11" fill="#555" text-anchor="middle">180m</text><rect x="47.3" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.00s both ease-out"/><rect x="50.8" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.01s both ease-out"/><rect x="57.8" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.03s both ease-out"/><rect x="61.4" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.03s both ease-out"/><rect x="71.9" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.06s both ease-out"/><rect x="75.4" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.07s both ease-out"/><rect x="82.4" y="194.4" width="2.6" height="55.6" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.08s both ease-out"/><rect x="93.0" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.11s both ease-out"/><rect x="96.5" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.12s both ease-out"/><rect x="100.0" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.12s both ease-out"/><rect x="103.5" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.13s both ease-out"/><rect x="107.0" y="231.5" width="2.6" height="18.5" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.14s both ease-out"/><rect x="114.1" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.16s both ease-out"/><rect x="117.6" y="225.3" width="2.6" height="24.7" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.17s both ease-out"/><rect x="124.6" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.18s both ease-out"/><rect x="131.6" y="231.5" width="2.6" height="18.5" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.20s both ease-out"/><rect x="135.1" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.21s both ease-out"/><rect x="138.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.22s both ease-out"/><rect x="142.2" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.23s both ease-out"/><rect x="145.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.23s both ease-out"/><rect x="149.2" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.24s both ease-out"/><rect x="152.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.25s both ease-out"/><rect x="159.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.27s both ease-out"/><rect x="163.2" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.28s both ease-out"/><rect x="173.8" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.30s both ease-out"/><rect x="177.3" y="231.5" width="2.6" height="18.5" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.31s both ease-out"/><rect x="191.4" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.34s both ease-out"/><rect x="198.4" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.36s both ease-out"/><rect x="201.9" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.37s both ease-out"/><rect x="230.0" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.43s both ease-out"/><rect x="240.5" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.46s both ease-out"/><rect x="244.1" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.47s both ease-out"/><rect x="251.1" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.48s both ease-out"/><rect x="258.1" y="46.2" width="2.6" height="203.8" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.50s both ease-out"/><rect x="261.6" y="237.6" width="2.6" height="12.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.51s both ease-out"/><rect x="289.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.57s both ease-out"/><rect x="303.8" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.61s both ease-out"/><rect x="331.9" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.68s both ease-out"/><rect x="419.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.88s both ease-out"/><rect x="468.9" y="200.6" width="2.6" height="49.4" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.00s both ease-out"/><rect x="479.5" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.02s both ease-out"/><rect x="483.0" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.03s both ease-out"/><rect x="549.7" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.19s both ease-out"/><rect x="662.2" y="243.8" width="2.6" height="6.2" fill="#dc8" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.46s both ease-out"/><rect x="50.1" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.00s both ease-out"/><rect x="53.6" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.01s both ease-out"/><rect x="57.1" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.02s both ease-out"/><rect x="60.6" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.03s both ease-out"/><rect x="64.2" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.03s both ease-out"/><rect x="67.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.04s both ease-out"/><rect x="71.2" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.05s both ease-out"/><rect x="78.2" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.07s both ease-out"/><rect x="81.7" y="225.3" width="2.6" height="24.7" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.07s both ease-out"/><rect x="85.2" y="64.7" width="2.6" height="185.3" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.08s both ease-out"/><rect x="88.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.09s both ease-out"/><rect x="92.3" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.10s both ease-out"/><rect x="95.8" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.11s both ease-out"/><rect x="102.8" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.12s both ease-out"/><rect x="106.3" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.13s both ease-out"/><rect x="109.8" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.14s both ease-out"/><rect x="113.3" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.15s both ease-out"/><rect x="116.9" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.16s both ease-out"/><rect x="120.4" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.17s both ease-out"/><rect x="130.9" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.19s both ease-out"/><rect x="137.9" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.21s both ease-out"/><rect x="141.5" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.22s both ease-out"/><rect x="155.5" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.25s both ease-out"/><rect x="159.0" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.26s both ease-out"/><rect x="169.6" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.28s both ease-out"/><rect x="173.1" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.29s both ease-out"/><rect x="176.6" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.30s both ease-out"/><rect x="180.1" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.31s both ease-out"/><rect x="183.6" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.32s both ease-out"/><rect x="187.1" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.33s both ease-out"/><rect x="194.2" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.34s both ease-out"/><rect x="197.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.35s both ease-out"/><rect x="204.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.37s both ease-out"/><rect x="211.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.38s both ease-out"/><rect x="222.3" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.41s both ease-out"/><rect x="225.8" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.42s both ease-out"/><rect x="246.9" y="231.5" width="2.6" height="18.5" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.47s both ease-out"/><rect x="341.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.69s both ease-out"/><rect x="408.5" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.85s both ease-out"/><rect x="422.5" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.88s both ease-out"/><rect x="450.6" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.95s both ease-out"/><rect x="457.7" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 0.97s both ease-out"/><rect x="471.7" y="237.6" width="2.6" height="12.4" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.00s both ease-out"/><rect x="499.8" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.07s both ease-out"/><rect x="503.3" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.07s both ease-out"/><rect x="542.0" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.17s both ease-out"/><rect x="577.1" y="206.8" width="2.6" height="43.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.25s both ease-out"/><rect x="696.6" y="243.8" width="2.6" height="6.2" fill="#d8a" style="transform-origin:0 250px;transform-box:view-box;animation:gr 1s 1.53s both ease-out"/><text x="85.1" y="58.7" font-size="10" fill="#d8a" text-anchor="middle">10 min</text><text x="260.8" y="40.2" font-size="10" fill="#dc8" text-anchor="middle">60 min</text><text x="471.6" y="194.6" font-size="10" fill="#dc8" text-anchor="middle">120 min</text><text x="577.0" y="200.8" font-size="10" fill="#d8a" text-anchor="middle">150 min</text><rect x="500" y="32" width="10" height="10" fill="#dc8"/><text x="516.0" y="41.0" font-size="11" fill="#ccc" text-anchor="start">Oct 23-30</text><rect x="600" y="32" width="10" height="10" fill="#d8a"/><text x="616.0" y="41.0" font-size="11" fill="#ccc" text-anchor="start">Nov 13-20</text><text x="50.0" y="18.0" font-size="12" fill="#888" text-anchor="start">how long each attack on one victim lasted</text></svg>
+</figure>
+
+<p>These are the top sources of queries carrying ID <code>17767</code>. <b>Most of these sources are spoofed, so read them as likely victims, not attackers.</b> In total that is about 13,834 addresses in 1,018 ASNs and 104 countries, and the top 10 addresses account for 90.7% of queries. ASN data comes from Team Cymru as of November 30th.</p>
+
+<h2>Top 25 ASNs</h2>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>ASN</th><th>Organization</th><th>Source IPs</th><th>Queries</th></tr>
+	<tr><td>36352</td><td>HostPapa</td><td>10</td><td>2,575,767,354</td></tr>
+	<tr><td>53755</td><td>Input Output Flood LLC</td><td>2</td><td>1,321,145,571</td></tr>
+	<tr><td>396073</td><td>Majestic Hosting Solutions, LLC</td><td>1</td><td>45,373,228</td></tr>
+	<tr><td>37153</td><td>Xneelo (Pty) Ltd</td><td>1</td><td>43,367,388</td></tr>
+	<tr><td>31034</td><td>Aruba S.p.A.</td><td>1</td><td>32,947,114</td></tr>
+	<tr><td>36007</td><td>Kamatera, Inc.</td><td>3</td><td>25,887,912</td></tr>
+	<tr><td>396982</td><td>Google LLC</td><td>35</td><td>25,570,706</td></tr>
+	<tr><td>13335</td><td>Cloudflare, Inc.</td><td>26</td><td>23,938,447</td></tr>
+	<tr><td>45638</td><td>SYNERGY WHOLESALE PTY LTD</td><td>1</td><td>23,361,831</td></tr>
+	<tr><td>23352</td><td>DEFT.COM</td><td>4</td><td>20,650,763</td></tr>
+	<tr><td>209341</td><td>WHG Hosting Services Ltd</td><td>1</td><td>20,334,838</td></tr>
+	<tr><td>16509</td><td>Amazon.com, Inc.</td><td>634</td><td>19,544,533</td></tr>
+	<tr><td>138415</td><td>Yancy Limited</td><td>3</td><td>17,344,791</td></tr>
+	<tr><td>20473</td><td>The Constant Company, LLC</td><td>36</td><td>17,056,346</td></tr>
+	<tr><td>24940</td><td>Hetzner Online GmbH</td><td>62</td><td>16,708,876</td></tr>
+	<tr><td>31898</td><td>Oracle Corporation</td><td>16</td><td>15,426,329</td></tr>
+	<tr><td>398823</td><td>PEG TECH INC</td><td>140</td><td>14,865,809</td></tr>
+	<tr><td>22612</td><td>Namecheap, Inc.</td><td>8</td><td>12,774,014</td></tr>
+	<tr><td>394695</td><td>PDR</td><td>3</td><td>12,210,751</td></tr>
+	<tr><td>47583</td><td>Hostinger International Limited</td><td>294</td><td>11,928,503</td></tr>
+	<tr><td>45102</td><td>Alibaba (US) Technology Co., Ltd.</td><td>17</td><td>11,887,813</td></tr>
+	<tr><td>28990</td><td>Information Technology and Cyber Security Service</td><td>1</td><td>11,748,610</td></tr>
+	<tr><td>54600</td><td>PEG TECH INC</td><td>656</td><td>11,121,726</td></tr>
+	<tr><td>48254</td><td>20i Limited</td><td>2</td><td>8,680,420</td></tr>
+	<tr><td>36914</td><td>Kenya Education Network</td><td>1</td><td>8,279,570</td></tr>
+</table>
+</div>
+
+<h2>Top 25 Source IPs</h2>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>IP</th><th>ASN</th><th>Organization</th><th>Queries</th><th>First seen</th><th>Last seen</th><th>Src ports</th></tr>
+	<tr><td>🇺🇸 107.173.11.14</td><td>36352</td><td>HostPapa</td><td>2,402,272,645</td><td>2026-04-30</td><td>2026-04-30</td><td>1</td></tr>
+	<tr><td>🇺🇸 107.178.115.246</td><td>53755</td><td>Input Output Flood LLC</td><td>910,962,698</td><td>2026-04-30</td><td>2026-04-30</td><td>1</td></tr>
+	<tr><td>🇺🇸 104.161.32.234</td><td>53755</td><td>Input Output Flood LLC</td><td>410,182,873</td><td>2026-04-30</td><td>2026-04-30</td><td>1</td></tr>
+	<tr><td>🇺🇸 107.173.11.13</td><td>36352</td><td>HostPapa</td><td>96,114,926</td><td>2026-04-30</td><td>2026-04-30</td><td>1</td></tr>
+	<tr><td>🇺🇸 23.95.186.30</td><td>36352</td><td>HostPapa</td><td>77,288,830</td><td>2026-04-30</td><td>2026-04-30</td><td>1</td></tr>
+	<tr><td>🇺🇸 147.124.215.202</td><td>396073</td><td>Majestic Hosting Solutions, LLC</td><td>45,373,228</td><td>2026-11-18</td><td>2026-11-19</td><td>32,770</td></tr>
+	<tr><td>🇿🇦 129.232.189.154</td><td>37153</td><td>Xneelo (Pty) Ltd</td><td>43,367,388</td><td>2026-11-18</td><td>2026-11-19</td><td>32,770</td></tr>
+	<tr><td>🇮🇹 89.46.110.76</td><td>31034</td><td>Aruba S.p.A.</td><td>32,947,114</td><td>2026-11-19</td><td>2026-11-19</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 103.125.217.238</td><td>36007</td><td>Kamatera, Inc.</td><td>25,887,680</td><td>2026-11-17</td><td>2026-11-17</td><td>32,770</td></tr>
+	<tr><td>🇦🇺 103.27.34.19</td><td>45638</td><td>SYNERGY WHOLESALE PTY LTD</td><td>23,361,831</td><td>2026-11-15</td><td>2026-11-19</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 172.67.142.211</td><td>13335</td><td>Cloudflare, Inc.</td><td>22,740,575</td><td>2026-11-17</td><td>2026-11-17</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 34.69.68.107</td><td>396982</td><td>Google LLC</td><td>20,372,733</td><td>2026-11-13</td><td>2026-11-13</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 68.66.248.58</td><td>209341</td><td>WHG Hosting Services Ltd</td><td>20,334,838</td><td>2026-11-15</td><td>2026-11-15</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 75.102.57.60</td><td>23352</td><td>DEFT.COM</td><td>20,050,434</td><td>2026-11-16</td><td>2026-11-16</td><td>32,770</td></tr>
+	<tr><td>🇺🇸 64.239.123.193</td><td>16509</td><td>Amazon.com, Inc.</td><td>18,395,790</td><td>2026-11-17</td><td>2026-11-17</td><td>32,770</td></tr>
+	<tr><td>🇸🇨 156.234.156.74</td><td>138415</td><td>Yancy Limited</td><td>17,321,918</td><td>2026-05-03</td><td>2026-05-10</td><td>32,694</td></tr>
+	<tr><td>🇺🇸 192.248.163.28</td><td>20473</td><td>The Constant Company, LLC</td><td>16,951,396</td><td>2026-11-15</td><td>2026-11-15</td><td>32,770</td></tr>
+	<tr><td>🇩🇪 188.245.69.191</td><td>24940</td><td>Hetzner Online GmbH</td><td>13,838,981</td><td>2026-11-15</td><td>2026-11-15</td><td>32,770</td></tr>
+	<tr><td>🇲🇩 217.26.150.24</td><td>28990</td><td>Information Technology and Cyber Security Service</td><td>11,748,610</td><td>2026-03-05</td><td>2026-03-06</td><td>32,699</td></tr>
+	<tr><td>🇺🇸 199.192.21.156</td><td>22612</td><td>Namecheap, Inc.</td><td>10,276,843</td><td>2026-11-27</td><td>2026-11-27</td><td>32,765</td></tr>
+	<tr><td>🇮🇳 103.76.231.73</td><td>394695</td><td>PDR</td><td>9,104,417</td><td>2026-11-27</td><td>2026-11-27</td><td>32,765</td></tr>
+	<tr><td>🇺🇸 47.84.74.35</td><td>45102</td><td>Alibaba (US) Technology Co., Ltd.</td><td>8,853,821</td><td>2026-10-28</td><td>2026-10-29</td><td>32,702</td></tr>
+	<tr><td>🇬🇧 185.151.30.172</td><td>48254</td><td>20i Limited</td><td>8,507,249</td><td>2026-11-29</td><td>2026-11-29</td><td>32,765</td></tr>
+	<tr><td>🇰🇪 41.89.24.32</td><td>36914</td><td>Kenya Education Network</td><td>8,279,570</td><td>2026-11-28</td><td>2026-11-28</td><td>32,765</td></tr>
+	<tr><td>🇸🇬 45.12.88.193</td><td>40065</td><td>CNSERVERS LLC</td><td>8,165,546</td><td>2026-05-02</td><td>2026-05-03</td><td>32,694</td></tr>
+</table>
+</div>
+
+<p>The top five are the morning of April 30th from the <code>.sl</code> post.</p>
+
+<h2>Every Domain</h2>
+
+<p>This is every domain seen with ID <code>17767</code> and type <code>ANY</code>. Case-randomised lookups <i>(0x20 encoding)</i> are merged into one entry.</p>
+
+<div class="table-wrap">
+<table class="ips">
+	<tr><th>Name</th><th>Queries</th><th>First seen</th><th>Last seen</th></tr>
+	<tr><td><code>sl.</code></td><td>3,925,015,102</td><td>2026-02-19</td><td>2026-11-30</td></tr>
+	<tr><td><code>look.com.</code></td><td>230,268,836</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>paypal.com.</code></td><td>209,520,121</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>isc.org.</code></td><td>80,321,875</td><td>2026-02-26</td><td>2026-11-30</td></tr>
+	<tr><td><code>asjo.org.</code></td><td>65,049,675</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>uwgb.edu.</code></td><td>10,980,925</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>moba.net.</code></td><td>2,642,145</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>mjyule.top.</code></td><td>1,925,432</td><td>2026-04-20</td><td>2026-05-09</td></tr>
+	<tr><td><code>fibk.com.</code></td><td>1,771,498</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ap.gov.</code></td><td>404,899</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>diux.mil.</code></td><td>369,423</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>fnop.net.</code></td><td>218,274</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>tcb-bank.com.tw.</code></td><td>25,135</td><td>2026-08-11</td><td>2026-08-14</td></tr>
+	<tr><td><code>ferc.gov.</code></td><td>2,824</td><td>2026-02-21</td><td>2026-11-30</td></tr>
+	<tr><td><code>uu.nl.</code></td><td>1,735</td><td>2026-02-19</td><td>2026-11-30</td></tr>
+	<tr><td><code>ata.gov.</code></td><td>1,437</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ntis.gov.</code></td><td>1,422</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ru.nl.</code></td><td>610</td><td>2026-11-21</td><td>2026-11-30</td></tr>
+	<tr><td><code>nlrb.gov.</code></td><td>601</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>tcnb.com.</code></td><td>601</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>tcnb\003com.</code></td><td>601</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cftc.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>crs.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>d\003co.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>esc5.net.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>gao.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>law.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>s\003co.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>us.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>xd.gov.</code></td><td>600</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>aoc.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>azeo\003com.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>bea.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ccb.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>e\003co.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>eda.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>iawg.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>iowa\003gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>k\003co.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>nel.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>sdr.gov.</code></td><td>599</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cbo.gov.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>dfafacts.gov.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>fd.gov.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>meta.app.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ofr.gov.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>osac.gov.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>west.net.</code></td><td>598</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>g\003co.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>gps.gov.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ibb.gov.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>kpmg\003com.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>mass.gov.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>xerox.com.</code></td><td>597</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>dot.gov.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>fhfa.gov.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>k0rx.com.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>meta\003app.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>mnsd.org.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>o\003co.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>osc.gov.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>r\003co.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>vcor.com.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>voa.gov.</code></td><td>596</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>kpmg.com.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>lis.gov.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>mgi.gov.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ogle.com.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>rfmw.com.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>sen.gov.</code></td><td>595</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>doc.gov.</code></td><td>594</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>iowa.gov.</code></td><td>594</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ncca.mil.</code></td><td>594</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>eftps.gov.</code></td><td>592</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>utah.gov.</code></td><td>592</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>xd\003gov.</code></td><td>592</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>utah\003gov.</code></td><td>591</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>achp.gov.</code></td><td>586</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cfpb.gov.</code></td><td>584</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ferc\003gov.</code></td><td>584</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>noaa.gov.</code></td><td>584</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>time.gov.</code></td><td>583</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>x\003co.</code></td><td>583</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>casl.gov.</code></td><td>582</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ofcm.gov.</code></td><td>582</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>acus.gov.</code></td><td>581</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cncs.gov.</code></td><td>581</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>pscr.gov.</code></td><td>581</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>abmc.gov.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>azeo.com.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cfpa.gov.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>inel.gov.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>nist.gov.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>ntia.gov.</code></td><td>580</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>asc.gov.</code></td><td>579</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>cpsc.gov.</code></td><td>579</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>fnal.gov.</code></td><td>579</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>mimm.gov.</code></td><td>579</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>wwtg.gov.</code></td><td>579</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>aids.gov.</code></td><td>578</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>csb.gov.</code></td><td>578</td><td>2026-02-26</td><td>2026-11-27</td></tr>
+	<tr><td><code>21er.org.</code></td><td>403</td><td>2026-04-02</td><td>2026-11-24</td></tr>
+	<tr><td><code>duo.nl.</code></td><td>275</td><td>2026-11-28</td><td>2026-11-30</td></tr>
+	<tr><td><code>nic.ve.</code></td><td>197</td><td>2026-02-20</td><td>2026-10-17</td></tr>
+	<tr><td><code>.</code></td><td>175</td><td>2026-04-04</td><td>2026-10-08</td></tr>
+	<tr><td><code>www.gov.pl.</code></td><td>143</td><td>2026-03-10</td><td>2026-10-24</td></tr>
+	<tr><td><code>google.com.</code></td><td>97</td><td>2026-03-24</td><td>2026-11-28</td></tr>
+	<tr><td><code>amazon.aws.</code></td><td>53</td><td>2026-03-24</td><td>2026-03-29</td></tr>
+	<tr><td><code>dhitc.com.</code></td><td>43</td><td>2026-02-25</td><td>2026-03-23</td></tr>
+	<tr><td><code>hbtbank.com.</code></td><td>24</td><td>2026-08-11</td><td>2026-09-14</td></tr>
+	<tr><td><code>v2z.ru.</code></td><td>20</td><td>2026-09-16</td><td>2026-09-16</td></tr>
+	<tr><td><code>ofi.com.</code></td><td>9</td><td>2026-02-21</td><td>2026-07-24</td></tr>
+	<tr><td><code>atlassian.com.</code></td><td>4</td><td>2026-02-21</td><td>2026-02-21</td></tr>
+	<tr><td><code>cc.</code></td><td>3</td><td>2026-08-17</td><td>2026-08-18</td></tr>
+	<tr><td><code>g.globo.</code></td><td>2</td><td>2026-05-06</td><td>2026-05-06</td></tr>
+	<tr><td><code>ups.com.</code></td><td>2</td><td>2026-02-21</td><td>2026-02-21</td></tr>
+	<tr><td><code>dhl.com.</code></td><td>1</td><td>2026-03-07</td><td>2026-03-07</td></tr>
+	<tr><td><code>dns.pl.</code></td><td>1</td><td>2026-09-24</td><td>2026-09-24</td></tr>
+	<tr><td><code>guamcourts.gov.</code></td><td>1</td><td>2026-11-07</td><td>2026-11-07</td></tr>
+	<tr><td><code>ietf.org.</code></td><td>1</td><td>2026-08-10</td><td>2026-08-10</td></tr>
+	<tr><td><code>www.google.com.</code></td><td>1</td><td>2026-03-14</td><td>2026-03-14</td></tr>
+</table>
+</div>
+
+<h2>Why the Ranking Matters</h2>
+
+<p>A top list is not just trivia. Akamai <a href="https://www.akamai.com/security-research/akarank">pitches AkaRank</a> to the security community as a filter and enrichment source for things like DNS blocklist products and tools like VirusTotal, and says it feeds into allowlisting domains. Plenty of tools treat "in the top million" as "probably safe": <a href="https://github.com/MISP/misp-warninglists">MISP</a> ships Tranco, Umbrella, Majestic, Cloudflare and CrUX top lists as false-positive warninglists.</p>
+
+<p>This was predicted. The <a href="https://arxiv.org/abs/1806.01156">2019 Tranco paper</a> showed the big lists could be gamed cheaply, warned that it lets attackers "insert malicious domains into whitelists", and pointed out that for a DNS-based ranking, anyone with one network that allows IP spoofing could do it at a very large scale. The authors skipped testing that for ethical reasons. This campaign is that experiment, run for years, whether ranking was the goal or just a side effect.</p>
+
+<p>None of this needs a personal blog. Any domain on the list gets the same lift.</p>
+
+<h2>This Is All So Weird Still</h2>
+
+<ul>
+	<li><b>The motive is probably money.</b> This looks like DDoS for hire. In the November week the 23 biggest victims were web, cloud and hosting addresses, the top two being a cPanel server for the Zamfara State Government in Nigeria (<code>147.124.215.202</code>) and a South African hosting reseller (<code>129.232.189.154</code>), and the fixed-port victims were mostly game servers on <code>27015</code>, <code>3074</code>, <code>30120</code>, <code>9987</code> and <code>16261</code>. Attack lengths cluster on round numbers. In the October week the most common were exactly 60 and 120 minutes, and in November 10 and 150 minutes. The <code>isc.org</code> flood after November 27th repeated it: 60 minutes four times, 120 and 150 twice each. That looks like a menu of plan durations.</li>
+	<li><b>Bad amplifiers.</b> It acts like reflection, but <code>asjo.org</code>'s <code>ANY</code> answer is only 1,518 bytes, as I showed in March. Anyone building a DDoS list could do far better.</li>
+	<li><b>The timescale.</b> This traffic is in my logs from February to today, the domain owner traced it back to 2024, and SANS had the same domains in 2024. Reflection is usually short bursts, not years of upkeep.</li>
+	<li><b>The specific nameservers.</b> Why does each node get one domain? Why does <code>asjo.org</code> get just one node?</li>
+	<li><b>Who.</b> Nothing here identifies an operator. A public template and spoofed sources mean the evidence stops at the list.</li>
+</ul>
+
+<p>Bear in mind this is volume. My original honeypot servers were on a provider with a 2 TB monthly bandwidth cap, and this traffic ripped through it in less than a week.</p>
+
+<p>The funny part is where it started. In 2020 someone put a 33-byte DNS packet in a public amplification research repository, with a placeholder ID nobody bothered to change. Six years later that same packet, copied and modified by who knows who, is still pushing billions of queries around the internet and turned a Danish man's personal blog into the 34th most popular domain in the world.</p>
+
+<h2>Reach Out</h2>
+
+<p><i>If you have packet captures of queries with DNS ID <code>0x4567</code>, I would love to compare notes, especially the IP TTL, the UDP checksum and whether your source ports and IP IDs are all odd. Mine arrive at TTL 235 to 246 with a valid checksum. Reach out at <a href="mailto:acid.vegas@acid.vegas">acid.vegas@acid.vegas</a>.</i></p>
+
+<p>I have also shared some of this with <a href="https://www.dns-oarc.net/">DNS-OARC</a>, <a href="https://www.pch.net/">Packet Clearing House</a> and <a href="https://www.caida.org/">CAIDA</a>, in case they have seen the same traffic or have observations of their own. Stay tuned for a follow-up if I uncover anything more down this DNS rabbit hole.</p>
+
+<h2>References</h2>
+
+<ul>
+	<li><a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a></li>
+	<li><a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a></li>
+	<li><a href="https://isc.sans.edu/diary/31296">DNS Reflection Update and Odd Corrupted DNS Requests</a> &mdash; SANS ISC, September 2024</li>
+	<li><a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23">dns.c</a> &mdash; Phenomite/AMP-Research</li>
+	<li>Day In the Life of The Internet (DITL) April, 2025 dataset, PREDICT ID IMPACT ID: USC-LANDER/DITL_B_Root-20250408/rev15192. Provided by USC/B-Root Operations with USC/ANT group <a href="https://ant.isi.edu/datasets">https://ant.isi.edu/datasets</a></li>
+	<li><a href="https://github.com/MatrixTM/MHDDoS">MHDDoS</a> &mdash; MatrixTM</li>
+	<li><a href="https://github.com/R00tS3c/DDOS-RootSec/blob/master/DDOS%20Scripts/L4/Compiled/Random%20stresser%20%231/dns_filter.php">dns_filter.php</a> &mdash; R00tS3c/DDOS-RootSec</li>
+	<li><a href="https://www.cyber-threat-intelligence.com/publications/CCS-2021-ddosamplication.pdf">Scan, Test, Execute: Adversarial Tactics in Amplification DDoS Attacks</a> &mdash; Griffioen, Oosthoek, van der Knaap, Doerr, CCS 2021</li>
+	<li><a href="https://arxiv.org/abs/1806.01156">Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation</a> &mdash; Le Pochat, Van Goethem, Tajalizadehkhoob, Korczy&#324;ski, Joosen, NDSS 2019</li>
+	<li><a href="https://github.com/MISP/misp-warninglists">misp-warninglists</a> &mdash; MISP</li>
+	<li><a href="https://isc.sans.edu/ipinfo/141.98.83.48">141.98.83.48</a> &mdash; SANS Internet Storm Center</li>
+	<li><a href="https://github.com/Quad9DNS/quad9-domains-top500">quad9-domains-top500</a> &mdash; Quad9</li>
+	<li><a href="https://web.archive.org/web/20260124234307id_/https://www.akamai.com/pdata/akarank/prod/top1M.csv">AkaRank top 1M, January 23rd, 2026</a> &mdash; Wayback Machine</li>
+	<li><a href="https://www.akamai.com/security-research/akarank">AkaRank</a> &mdash; Akamai</li>
+	<li><a href="https://koldfront.dk/how_to_break_into_the_akarank_top_1000_1968">How to break into the AkaRank top 1000</a> &mdash; koldfront.dk</li>
+</ul>
+
+<div class="tags">
+	<a href="#">#dns</a>
+	<a href="#">#spoofing</a>
+	<a href="#">#ddos</a>
+	<a href="#">#reflection</a>
+</div>
+
+<br><br>
+</center>
+</body>
+</html>
