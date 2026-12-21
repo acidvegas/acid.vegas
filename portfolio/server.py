@@ -333,17 +333,17 @@ async def poll():
 			changed = await refresh_repos()
 			for name in changed:
 				await refresh_commits(name)
-			for task, run in (('releases', refresh_releases), ('issues', refresh_items), ('stars', refresh_stars), ('extras', refresh_extras), ('packages', refresh_packages), ('blog', refresh_blog), ('languages', refresh_languages), ('sites', refresh_sites)):
-				if time.time() - state['last'].get(task, 0) >= EVERY[task]:
+		except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, OSError) as e:
+			logging.error(f'commits failed: {e!r}')
+		for task, run in (('releases', refresh_releases), ('issues', refresh_items), ('stars', refresh_stars), ('extras', refresh_extras), ('packages', refresh_packages), ('blog', refresh_blog), ('languages', refresh_languages), ('sites', refresh_sites), ('stats', refresh_stats), ('icons', load_icons), ('thumbs', load_thumbs)):
+			if time.time() - state['last'].get(task, 0) >= EVERY.get(task, 0):   # one task failing must not hold up the others
+				try:
 					await run()
 					state['last'][task] = time.time()
-			await refresh_stats()
-			await load_icons()
-			await load_thumbs()
-			publish()
-			save()
-		except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, OSError) as e:
-			logging.error(f'poll failed: {e!r}')
+				except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, OSError) as e:
+					logging.error(f'{task} failed: {e!r}')
+		publish()
+		save()
 		await asyncio.sleep(config['interval'])
 
 
@@ -460,10 +460,11 @@ async def refresh_extras():
 async def refresh_items():
 	'''Read my issues and pull requests. The search is limited to public ones, and each repository is checked again before anything is shown.'''
 
-	status, data, _, _ = await asyncio.to_thread(github, f'/search/issues?q=author:{config["user"]}+is:public&sort=updated&order=desc&per_page=100')
-	if not data:
-		return
-	for item in data.get('items', []):
+	found = []
+	for kind in ('is:issue', 'is:pull-request'):   # GitHub refuses a token search that does not name one of these
+		status, data, _, _ = await asyncio.to_thread(github, f'/search/issues?q=author:{config["user"]}+is:public+{kind}&sort=updated&order=desc&per_page=100')
+		found += (data or {}).get('items', [])
+	for item in found:
 		repo = '/'.join(item['repository_url'].split('/')[-2:])
 		pr   = item.get('pull_request') or {}
 		state['items'][item['html_url']] = {
@@ -596,7 +597,13 @@ async def refresh_stars():
 			continue
 		url, times = f'/repos/{config["user"]}/{name}/stargazers?per_page=100', []
 		while url:
-			status, data, _, url = await asyncio.to_thread(github, url, '', 'application/vnd.github.star+json')
+			try:
+				status, data, _, url = await asyncio.to_thread(github, url, '', 'application/vnd.github.star+json')
+			except urllib.error.HTTPError as e:
+				if e.code != 403:
+					raise
+				logging.warning('the token cannot read stargazers (it needs the Starring read permission): keeping the star history it has')
+				return
 			times += [parse(s['starred_at']) for s in data or [] if s.get('starred_at')]
 		state['stars'][name] = times
 
