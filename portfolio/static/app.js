@@ -391,13 +391,14 @@ function feed() {
 		if (k !== day) { out.push(el('li', { class:'day', text:dayLabel(a.t) })); day = k }
 		out.push(row(a))
 	}
-	const end = list.length > shown ? el('li', { class:'end', 'aria-hidden':'true' }) : null
+	const phone = !matchMedia('(min-width:981px)').matches   // on phones the feed is part of the page, so endless loading would keep the projects out of reach
+	const end = list.length > shown ? (phone ? el('li', { class:'more' }, Object.assign(el('button', { class:'chip', type:'button', text:`Show ${Math.min(PAGE, list.length - shown)} more` }), { onclick:() => { shown += PAGE; feed() } })) : el('li', { class:'end', 'aria-hidden':'true' })) : null
 	if (end) out.push(end)
 	fresh = new Set()
 	watcher?.disconnect()
 	$('#feed').replaceChildren(...(out.length ? out : [el('li', { class:'empty', text:'Nothing here.' })]))
-	if (end) {
-		watcher = new IntersectionObserver(seen => { if (seen[0].isIntersecting) { shown += PAGE; feed() } }, { root:matchMedia('(min-width:981px)').matches ? $('#feed') : null, rootMargin:'400px' })
+	if (end && !phone) {
+		watcher = new IntersectionObserver(seen => { if (seen[0].isIntersecting) { shown += PAGE; feed() } }, { root:$('#feed'), rootMargin:'400px' })
 		watcher.observe(end)
 	}
 	$('#clear').hidden = !filter.label
