@@ -589,23 +589,20 @@ async def refresh_sites():
 
 
 async def refresh_stars():
-	'''Read when each of my public repositories was starred.'''
+	'''Read when each of my public repositories was starred.
+	GitHub only lets admins list stargazers, so this reads the daily counts of the last 30 weeks and keeps older history as saved.'''
 
 	for name, repo in public_repos().items():
 		if not repo['stars']:
 			state['stars'].pop(name, None)
 			continue
-		url, times = f'/repos/{config["user"]}/{name}/stargazers?per_page=100', []
-		while url:
-			try:
-				status, data, _, url = await asyncio.to_thread(github, url, '', 'application/vnd.github.star+json')
-			except urllib.error.HTTPError as e:
-				if e.code != 403:
-					raise
-				logging.warning('the token cannot read stargazers (it needs the Starring read permission): keeping the star history it has')
-				return
-			times += [parse(s['starred_at']) for s in data or [] if s.get('starred_at')]
-		state['stars'][name] = times
+		status, data, _, _ = await asyncio.to_thread(github, f'/repos/{config["user"]}/{name}/stargazers/history')
+		if not data:
+			continue
+		start = min(w['week'] for w in data)
+		times = [t for t in state['stars'].get(name, []) if t < start]
+		times += [w['week'] + i * 86_400 + 43_200 for w in data for i, n in enumerate(w['days']) for _ in range(max(n, 0))]   # midday of each day, once per star
+		state['stars'][name] = sorted(times)
 
 
 async def refresh_stats(limit: int = 40):
