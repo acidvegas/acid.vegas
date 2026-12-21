@@ -1,0 +1,37 @@
+{
+	"groups": ["Games", "Radio & media", "Chat & community", "Tools & security", "Infrastructure"],
+	"projects": [
+		{"name": "Arcade",            "url": "https://arcade.acid.vegas",      "group": "Games",            "repo": "acid-arcade-db", "description": "One account, avatars and leaderboards across every game below."},
+		{"name": "Casino",            "url": "https://casino.acid.vegas",      "group": "Games",            "repo": "acid-casino",    "description": "Blackjack, hold'em and slots with play chips."},
+		{"name": "Chess",             "url": "https://chess.acid.vegas",       "group": "Games",            "repo": "acid-chess",     "description": "Online chess with twists, including 4-player games."},
+		{"name": "Draw",              "url": "https://draw.acid.vegas",        "group": "Games",            "repo": "acid-draw",      "description": "Draw-and-guess, 1v1 or in live rooms."},
+		{"name": "Scrabble",          "url": "https://scrabble.acid.vegas",    "group": "Games",            "repo": "scrabble",       "description": "Scrabble in the browser."},
+		{"name": "Wall Street",       "url": "https://wallstreet.acid.vegas",  "group": "Games",            "repo": "wall-street",    "description": "Stock and crypto trading game with play money."},
+		{"name": "Wordle",            "url": "https://wordle.acid.vegas",      "group": "Games",            "repo": "wordle",         "description": "A daily Wordle."},
+
+		{"name": "Acid Radio",        "url": "https://radio.acid.vegas",       "group": "Radio & media",    "repo": "acid-radio",     "description": "Hardcore and punk online radio, around the clock."},
+		{"name": "Movies",            "url": "https://movies.supernets.org",   "group": "Radio & media",    "repo": "moviedb",        "description": "Movie and TV browser built on the full IMDb datasets."},
+		{"name": "IRC Art",           "url": "https://ircart.supernets.org",   "group": "Radio & media",    "repo": "",               "description": "Gallery of IRC ASCII and ANSI art."},
+
+		{"name": "SuperNETs",         "url": "https://supernets.org",          "group": "Chat & community", "repo": "",               "description": "The SuperNETs IRC network."},
+		{"name": "Webchat",           "url": "https://webchat.supernets.org",  "group": "Chat & community", "repo": "",               "description": "Join SuperNETs IRC from the browser."},
+		{"name": "Hardchats",         "url": "https://hardchats.com",          "group": "Chat & community", "repo": "hardchats",      "description": "Self-hosted voice and video group chat over WebRTC."},
+		{"name": "Zulip",             "url": "https://zulip.supernets.org",    "group": "Chat & community", "repo": "",               "description": "Threaded team chat.", "show": false},
+		{"name": "XMPP",              "url": "https://xmpp.supernets.org",     "group": "Chat & community", "repo": "",               "description": "XMPP chat server.", "show": false},
+		{"name": "phreak.ing",        "url": "https://phreak.ing",             "group": "Chat & community", "repo": "",               "description": "A phone system with a web UI, SIP, and a bridge into Hardchats."},
+
+		{"name": "Hardfiles",         "url": "https://hardfiles.supernets.org", "group": "Tools & security", "repo": "",              "description": "Temporary file hosting."},
+		{"name": "Push",              "url": "https://push.supernets.org",     "group": "Tools & security", "repo": "",               "description": "Push notifications to your phone or desktop.", "show": false},
+		{"name": "PortMap",           "url": "https://portmap.org",            "group": "Tools & security", "repo": "portmap",        "description": "Network port mapping."},
+		{"name": "Honeypot map",      "url": "https://honeypot.portmap.org",   "group": "Tools & security", "repo": "",               "description": "Live map of honeypot hits."},
+		{"name": "IPHM",              "url": "https://iphm.net",               "group": "Tools & security", "repo": "",               "description": "Test whether a network allows IP spoofing (BCP38)."},
+		{"name": "Dialspy",           "url": "https://dialspy.supernets.org",  "group": "Tools & security", "repo": "",               "description": "DTMF tone keylogger."},
+		{"name": "ScreenTX",          "url": "https://screentx.supernets.org", "group": "Tools & security", "repo": "",               "description": "Send files from a screen to a camera."},
+		{"name": "Badtests",          "url": "https://badtests.supernets.org", "group": "Tools & security", "repo": "badtests",       "description": "Malformed HTTP responses for testing clients."},
+		{"name": "GeoIP lookup",      "url": "https://maxmind.supernets.org",  "group": "Tools & security", "repo": "maxmind-server", "description": "Look up the location of an IP address.", "show": false},
+		{"name": "NUKE",              "url": "https://nuke.supernets.org",     "group": "Tools & security", "repo": "",               "description": "Near-Ultrasound kHz Emitter."},
+
+		{"name": "Git",               "url": "https://git.supernets.org",      "group": "Infrastructure",   "repo": "",               "description": "Public code hosting, mirrors of everything here.", "show": false},
+		{"name": "Status",            "url": "https://status.supernets.org",   "group": "Infrastructure",   "repo": "",               "description": "Status page for the services above.", "show": false}
+	]
+}
