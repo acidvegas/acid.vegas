@@ -52,7 +52,7 @@ STATIC     = {
 }
 EVERY = {'releases': 600, 'issues': 300, 'stars': 6 * 3600, 'extras': 900, 'packages': 86_400, 'blog': 1800, 'languages': 86_400, 'sites': 6 * 3600}
 
-config = {'user': 'acidvegas', 'gitea': 'https://git.supernets.org', 'token': os.environ.get('GITHUB_TOKEN', ''), 'interval': 60, 'site': '', 'radio': 'https://radio.acid.vegas', 'pypi': [], 'projects': ROOT / 'projects.json', 'blog': 'https://acid.vegas/blog/feed.xml'}
+config = {'user': 'acidvegas', 'gitea': 'https://git.supernets.org', 'token': os.environ.get('GITHUB_TOKEN', ''), 'interval': 60, 'site': '', 'radio': 'https://radio.acid.vegas', 'pypi': [], 'projects': ROOT / 'projects.json', 'blog': 'https://blog.acid.vegas/feed.xml'}
 state  = {'repos': {}, 'commits': {}, 'etag': '', 'icons': {}, 'checked': {}, 'avatar': '', 'releases': {}, 'release_etags': {}, 'stars': {}, 'items': {}, 'public': {}, 'extras': {}, 'last': {}, 'packages': [], 'posts': [], 'covers': {}, 'languages': {}, 'sites': {}, 'thumbs': {}}
 served = {'body': b'', 'gzip': b'', 'etag': '', 'feed': b''}
 radio  = {}   # what Acid Radio is playing, refreshed every 15 seconds and never saved

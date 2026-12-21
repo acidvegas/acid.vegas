@@ -2,15 +2,15 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
 	<title>acidvegas x blog</title>
-	<link>https://acid.vegas/blog/</link>
+	<link>https://blog.acid.vegas/</link>
 	<description>write-ups on internet anomalies, DNS research, threat intelligence, and hacking</description>
 	<language>en-us</language>
 	<lastBuildDate>Tue, 01 Dec 2026 00:00:00 +0000</lastBuildDate>
-	<atom:link href="https://acid.vegas/blog/feed.xml" rel="self" type="application/rss+xml"/>
+	<atom:link href="https://blog.acid.vegas/feed.xml" rel="self" type="application/rss+xml"/>
 	<item>
 		<title>Fingerprinting a Multi-Year DNS Spoofing Campaign</title>
-		<link>https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/</link>
-		<guid>https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/</guid>
+		<link>https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/</link>
+		<guid>https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/</guid>
 		<pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
 		<description>A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</description>
 		<category>dns</category>
@@ -20,8 +20,8 @@
 	</item>
 	<item>
 		<title>Counting to Four Billion</title>
-		<link>https://acid.vegas/blog/counting-to-four-billion/</link>
-		<guid>https://acid.vegas/blog/counting-to-four-billion/</guid>
+		<link>https://blog.acid.vegas/counting-to-four-billion/</link>
+		<guid>https://blog.acid.vegas/counting-to-four-billion/</guid>
 		<pubDate>Sat, 21 Nov 2026 00:00:00 +0000</pubDate>
 		<description>Scanning the whole internet in random order with no list, no bitmap and no coordination, using math older than the internet. Every address exactly once, distributed across as many machines as you want, using linear congruential generators, Feistel networks, and more.</description>
 		<category>math</category>
@@ -32,8 +32,8 @@
 	</item>
 	<item>
 		<title>The Port That Does Not Exist</title>
-		<link>https://acid.vegas/blog/the-port-that-does-not-exist/</link>
-		<guid>https://acid.vegas/blog/the-port-that-does-not-exist/</guid>
+		<link>https://blog.acid.vegas/the-port-that-does-not-exist/</link>
+		<guid>https://blog.acid.vegas/the-port-that-does-not-exist/</guid>
 		<pubDate>Fri, 06 Nov 2026 00:00:00 +0000</pubDate>
 		<description>You cannot bind() port 0. Asking for it gets you a random port instead. So I put an IRC network on it anyway, then scanned the entire internet to see who else is there.</description>
 		<category>tcp</category>
@@ -43,8 +43,8 @@
 	</item>
 	<item>
 		<title>Pushing the Limits with getaddrinfo</title>
-		<link>https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/</link>
-		<guid>https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/</guid>
+		<link>https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/</link>
+		<guid>https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/</guid>
 		<pubDate>Wed, 04 Nov 2026 00:00:00 +0000</pubDate>
 		<description>An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.</description>
 		<category>glibc</category>
@@ -54,8 +54,8 @@
 	</item>
 	<item>
 		<title>Can Someone Turn Down the Volume?</title>
-		<link>https://acid.vegas/blog/can-someone-turn-down-the-volume/</link>
-		<guid>https://acid.vegas/blog/can-someone-turn-down-the-volume/</guid>
+		<link>https://blog.acid.vegas/can-someone-turn-down-the-volume/</link>
+		<guid>https://blog.acid.vegas/can-someone-turn-down-the-volume/</guid>
 		<pubDate>Sat, 11 Oct 2026 00:00:00 +0000</pubDate>
 		<description>A massive volume of spoofed DNS traffic, aimed at an attack that stopped working over a year ago. Deep dive with me into the unnecessary NOISE of the internet going on behind the scenes.</description>
 		<category>dns</category>
@@ -65,8 +65,8 @@
 	</item>
 	<item>
 		<title>The Shady World of IP Leasing</title>
-		<link>https://acid.vegas/blog/the-shady-world-of-ip-leasing/</link>
-		<guid>https://acid.vegas/blog/the-shady-world-of-ip-leasing/</guid>
+		<link>https://blog.acid.vegas/the-shady-world-of-ip-leasing/</link>
+		<guid>https://blog.acid.vegas/the-shady-world-of-ip-leasing/</guid>
 		<pubDate>Tue, 03 Mar 2026 00:00:00 +0000</pubDate>
 		<description>The IPv4 "exhaustion" is not real. The addresses got hoarded and the market devolved into a wild sub-leasing economy where anyone can choose where their IPs appear from, who owns them on paper, and scrub them clean of any history.</description>
 		<category>vpn</category>
@@ -76,8 +76,8 @@
 	</item>
 	<item>
 		<title>The Mystery of ASJO.ORG</title>
-		<link>https://acid.vegas/blog/the-mystery-of-asjo-org/</link>
-		<guid>https://acid.vegas/blog/the-mystery-of-asjo-org/</guid>
+		<link>https://blog.acid.vegas/the-mystery-of-asjo-org/</link>
+		<guid>https://blog.acid.vegas/the-mystery-of-asjo-org/</guid>
 		<pubDate>Sun, 01 Mar 2026 00:00:00 +0000</pubDate>
 		<dc:modified>Tue, 03 Mar 2026 00:00:00 +0000</dc:modified>
 		<description>46 million DNS ANY queries for a Danish man's personal domain, from DoD address space, residential ISPs, and cloud providers across 12 countries. A two-year mystery nobody can explain.</description>

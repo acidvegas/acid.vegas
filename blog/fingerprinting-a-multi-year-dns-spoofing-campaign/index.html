@@ -8,13 +8,13 @@
 <meta name="author" content="acidvegas">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="dns, spoofing, ddos, reflection, honeypot, threat intelligence, asjo.org, dns amplification, fingerprinting">
-<link rel="canonical" href="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/">
+<link rel="canonical" href="https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/">
 <meta property="og:title" content="Fingerprinting a Multi-Year DNS Spoofing Campaign">
 <meta property="og:description" content="A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/">
+<meta property="og:url" content="https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/">
 <meta property="og:site_name" content="acidvegas">
-<meta property="og:image" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
+<meta property="og:image" content="https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-12-01">
@@ -25,16 +25,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fingerprinting a Multi-Year DNS Spoofing Campaign">
 <meta name="twitter:description" content="A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.">
-<meta name="twitter:image" content="https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="twitter:image" content="https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png">
+<link rel="icon" href="https://acid.vegas/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://acid.vegas/assets/apple-touch-icon.png">
+<link rel="manifest" href="https://acid.vegas/assets/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="acidvegas">
 <meta name="theme-color" content="#111111">
-<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
-<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/writers_original.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/sprayerz.woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="https://blog.acid.vegas/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="https://acid.vegas/assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://acid.vegas/assets/fonts/sprayerz.woff2" crossorigin>
+<link rel="stylesheet" href="https://acid.vegas/assets/style.css">
 <style>
 	h1{color:#8dc;font-size:1.4em;margin-top:2em;padding:0 15px;}
 	h2{color:#8dc;font-size:1.1em;margin-top:1.8em;padding:0 15px;}
@@ -80,9 +80,9 @@
 	"@type": "BlogPosting",
 	"headline": "Fingerprinting a Multi-Year DNS Spoofing Campaign",
 	"description": "A follow-up to The Mystery of ASJO.ORG: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.",
-	"url": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/",
-	"mainEntityOfPage": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/",
-	"image": "https://acid.vegas/blog/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png",
+	"url": "https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/",
+	"mainEntityOfPage": "https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/",
+	"image": "https://blog.acid.vegas/fingerprinting-a-multi-year-dns-spoofing-campaign/og.png",
 	"datePublished": "2026-12-01",
 	"dateModified": "2026-12-01",
 	"author": {
@@ -107,24 +107,24 @@
 <body>
 <center>
 <br>
-<a href="/" class="banner-title">
+<a href="https://acid.vegas/" class="banner-title">
 	<span class="main">ACIDVEGAS</span>
 	<span class="sub">most dangerous motherfuck   x   come get some</span>
 </a>
-<a href="../../assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="../../i/crowdkill.webm" type="video/webm"><source src="../../i/crowdkill.mp4" type="video/mp4"><img src="../../i/crowdkill.gif" alt=""></video></a>
+<a href="https://acid.vegas/assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="https://acid.vegas/i/crowdkill.webm" type="video/webm"><source src="https://acid.vegas/i/crowdkill.mp4" type="video/mp4"><img src="https://acid.vegas/i/crowdkill.gif" alt=""></video></a>
 <nav class="nav">
 	<span class="nav-x">x</span>
-	<a href="/blog/">blog</a>
+	<a href="https://blog.acid.vegas/">blog</a>
 	<span class="nav-x">x</span>
 </nav>
 
 <h1>Fingerprinting a Multi-Year DNS Spoofing Campaign</h1>
 <span class="date">2026-12-01</span>
-<p style="color:#888;font-size:0.9em;max-width:700px;margin:0.5em auto;line-height:1.5;padding:0 15px;box-sizing:border-box;">A follow-up to <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</p>
+<p style="color:#888;font-size:0.9em;max-width:700px;margin:0.5em auto;line-height:1.5;padding:0 15px;box-sizing:border-box;">A follow-up to <a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>: how years of spoofed DNS traffic, traced through one hardcoded transaction ID, manipulated domain rankings and made a Danish man's personal blog one of the most popular domains on the internet.</p>
 
-<p>In March I wrote <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>, about <code>asjo.org</code> drowning in DNS queries nobody could explain. This is the follow-up. I still do not know who is behind it, but I now know a lot more about how it works: the queries behave like reflection traffic, <code>asjo.org</code> is one name on a list, and that list goes a long way toward explaining how a Danish man's personal blog became one of the most popular domains on the internet.</p>
+<p>In March I wrote <a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a>, about <code>asjo.org</code> drowning in DNS queries nobody could explain. This is the follow-up. I still do not know who is behind it, but I now know a lot more about how it works: the queries behave like reflection traffic, <code>asjo.org</code> is one name on a list, and that list goes a long way toward explaining how a Danish man's personal blog became one of the most popular domains on the internet.</p>
 
-<p>Two of my posts this year looked like separate stories. <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> was about a Danish personal domain getting hammered with DNS <code>ANY</code> queries from all over the internet, so many that Akamai's ranking of the most queried domains had it at #646 in the world, above <code>x.com</code>, <code>ebay.com</code> and <code>discord.com</code>. <a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a> was about 3.9 billion <code>ANY</code> queries for the <code>.sl</code> TLD. Different domains, different patterns, and no explanation for either.</p>
+<p>Two of my posts this year looked like separate stories. <a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> was about a Danish personal domain getting hammered with DNS <code>ANY</code> queries from all over the internet, so many that Akamai's ranking of the most queried domains had it at #646 in the world, above <code>x.com</code>, <code>ebay.com</code> and <code>discord.com</code>. <a href="https://blog.acid.vegas/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a> was about 3.9 billion <code>ANY</code> queries for the <code>.sl</code> TLD. Different domains, different patterns, and no explanation for either.</p>
 
 <p>They turned out to be connected. I went back through everything my honeypots have stored, and the same fingerprint shows up in both. The short version: <code>asjo.org</code> is one line on a list of names that get hammered in turn, and that list is how it climbed the rankings, peaking well above #646. It looks like reflection, but the names on the list are poor amplifiers, and the motive, the timescale and the choice of nameservers still make no sense.</p>
 
@@ -138,7 +138,7 @@
 
 <h2>Where 0x4567 Comes From</h2>
 
-<p>Those two bytes are the start of the payload I quoted in the update to <a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a>, taken from <a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23"><code>dns.c</code></a> in a public amplification research repository:</p>
+<p>Those two bytes are the start of the payload I quoted in the update to <a href="https://blog.acid.vegas/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a>, taken from <a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23"><code>dns.c</code></a> in a public amplification research repository:</p>
 
 <pre>/* using TLD "sl" at the moment */
 static const char PAYLOAD[] =
@@ -233,7 +233,7 @@ static const char PAYLOAD[] =
 
 <p>Almost all of April is the single morning I covered in the <code>.sl</code> post.</p>
 
-<p>This rotation goes a long way toward explaining the strangest part of the <a href="/blog/the-mystery-of-asjo-org/">asjo.org post</a>. Back then I found <code>asjo.org</code> ranked #646 in the world on Akamai's AkaRank, a list of the most popular domains built from the DNS queries Akamai and its partners see. A Danish man's personal blog does not get there on its own. A list that sends millions of forged queries for it through resolvers all over the internet does. Akamai does not publish its formula, so I cannot prove the link outright.</p>
+<p>This rotation goes a long way toward explaining the strangest part of the <a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">asjo.org post</a>. Back then I found <code>asjo.org</code> ranked #646 in the world on Akamai's AkaRank, a list of the most popular domains built from the DNS queries Akamai and its partners see. A Danish man's personal blog does not get there on its own. A list that sends millions of forged queries for it through resolvers all over the internet does. Akamai does not publish its formula, so I cannot prove the link outright.</p>
 
 <p>The ranks do move with the rotation, though. I keep snapshots of the Akamai top million:</p>
 
@@ -251,7 +251,7 @@ static const char PAYLOAD[] =
 
 <h2 style="font-size:2.2em;color:#d8a;">#34 in the World</h2>
 
-<p>When I wrote <a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> in March, <code>asjo.org</code> was #646 in Akamai's ranking, and that already looked absurd. It turns out #646 was the comedown.</p>
+<p>When I wrote <a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a> in March, <code>asjo.org</code> was #646 in Akamai's ranking, and that already looked absurd. It turns out #646 was the comedown.</p>
 
 <p>The Wayback Machine has <a href="https://web.archive.org/web/20260124234307id_/https://www.akamai.com/pdata/akarank/prod/top1M.csv">a copy of the top million from January 23rd, 2026</a>. In it, a Danish man's personal blog is <b>the 34th most popular domain on the internet.</b></p>
 
@@ -679,8 +679,8 @@ github.com          #690</pre>
 <h2>References</h2>
 
 <ul>
-	<li><a href="/blog/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a></li>
-	<li><a href="/blog/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a></li>
+	<li><a href="https://blog.acid.vegas/the-mystery-of-asjo-org/">The Mystery of ASJO.ORG</a></li>
+	<li><a href="https://blog.acid.vegas/can-someone-turn-down-the-volume/">Can Someone Turn Down the Volume?</a></li>
 	<li><a href="https://isc.sans.edu/diary/31296">DNS Reflection Update and Odd Corrupted DNS Requests</a> &mdash; SANS ISC, September 2024</li>
 	<li><a href="https://github.com/Phenomite/AMP-Research/blob/2c78c06ae5a1484ca6a4c9da2895d29092b1c303/Miscellaneous%20(not%20worth%20individual%20mention)/dns.c#L18-L23">dns.c</a> &mdash; Phenomite/AMP-Research</li>
 	<li>Day In the Life of The Internet (DITL) April, 2025 dataset, PREDICT ID IMPACT ID: USC-LANDER/DITL_B_Root-20250408/rev15192. Provided by USC/B-Root Operations with USC/ANT group <a href="https://ant.isi.edu/datasets">https://ant.isi.edu/datasets</a></li>

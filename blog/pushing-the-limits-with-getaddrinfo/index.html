@@ -11,13 +11,13 @@
 <meta name="author" content="acidvegas">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="getaddrinfo, inet_aton, glibc, idna, uts46, unicode, libidn2, ping, curl, ip address obfuscation, ssrf">
-<link rel="canonical" href="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/">
+<link rel="canonical" href="https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/">
 <meta property="og:title" content="Pushing the Limits with getaddrinfo">
 <meta property="og:description" content="An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/">
+<meta property="og:url" content="https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/">
 <meta property="og:site_name" content="acidvegas">
-<meta property="og:image" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/og.png">
+<meta property="og:image" content="https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="article:published_time" content="2026-11-04">
@@ -28,16 +28,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pushing the Limits with getaddrinfo">
 <meta name="twitter:description" content="An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.">
-<meta name="twitter:image" content="https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/og.png">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="manifest" href="/assets/manifest.webmanifest">
+<meta name="twitter:image" content="https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/og.png">
+<link rel="icon" href="https://acid.vegas/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://acid.vegas/assets/apple-touch-icon.png">
+<link rel="manifest" href="https://acid.vegas/assets/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="acidvegas">
 <meta name="theme-color" content="#111111">
-<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="/blog/feed.xml">
-<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/writers_original.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/sprayerz.woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="alternate" type="application/rss+xml" title="acidvegas blog" href="https://blog.acid.vegas/feed.xml">
+<link rel="preload" as="font" type="font/woff2" href="https://acid.vegas/assets/fonts/writers_original.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://acid.vegas/assets/fonts/sprayerz.woff2" crossorigin>
+<link rel="stylesheet" href="https://acid.vegas/assets/style.css">
 <style>
 	@font-face{font-family:'Noto Glyphs';src:url('../../assets/fonts/noto_segmented.woff2') format('woff2');unicode-range:U+1FBF0-1FBF9;font-display:swap;}
 	@font-face{font-family:'Noto Glyphs';src:url('../../assets/fonts/noto_math.woff2') format('woff2');unicode-range:U+1D400-1D7FF;font-display:swap;}
@@ -86,9 +86,9 @@
 	"@type": "BlogPosting",
 	"headline": "Pushing the Limits with getaddrinfo",
 	"description": "An IPv4 address is just a 32-bit number, and glibc will accept it in forms you would never recognize. ⁰𝑋⁴5．🯰３₆。⁵₂₈𝟲🯶 is one of them. Anything that judges an address by how it looks can be walked around.",
-	"url": "https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/",
-	"mainEntityOfPage": "https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/",
-	"image": "https://acid.vegas/blog/pushing-the-limits-with-getaddrinfo/og.png",
+	"url": "https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/",
+	"mainEntityOfPage": "https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/",
+	"image": "https://blog.acid.vegas/pushing-the-limits-with-getaddrinfo/og.png",
 	"datePublished": "2026-11-04",
 	"dateModified": "2026-11-04",
 	"author": {
@@ -113,14 +113,14 @@
 <body>
 <center>
 <br>
-<a href="/" class="banner-title">
+<a href="https://acid.vegas/" class="banner-title">
 	<span class="main">ACIDVEGAS</span>
 	<span class="sub">most dangerous motherfuck   x   come get some</span>
 </a>
-<a href="../../assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="../../i/crowdkill.webm" type="video/webm"><source src="../../i/crowdkill.mp4" type="video/mp4"><img src="../../i/crowdkill.gif" alt=""></video></a>
+<a href="https://acid.vegas/assets/hardcore.wav"><video class="banner" width="640" height="360" autoplay loop muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"><source src="https://acid.vegas/i/crowdkill.webm" type="video/webm"><source src="https://acid.vegas/i/crowdkill.mp4" type="video/mp4"><img src="https://acid.vegas/i/crowdkill.gif" alt=""></video></a>
 <nav class="nav">
 	<span class="nav-x">x</span>
-	<a href="/blog/">blog</a>
+	<a href="https://blog.acid.vegas/">blog</a>
 	<span class="nav-x">x</span>
 </nav>
 
