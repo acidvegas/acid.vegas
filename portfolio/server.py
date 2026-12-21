@@ -32,10 +32,9 @@ ICONS      = CACHE / 'icons'
 COVERS     = CACHE / 'covers'
 THUMBS     = CACHE / 'thumbs'   # preview images shrunk for the cards, named after the picture itself
 STATE_FILE = CACHE / 'state.json'
+LIMIT      = 10 * 1024 * 1024   # largest file fetch_bytes will download
 UA         = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36'
 YEAR       = 366 * 86_400
-SESSION    = 2 * 3600   # commits closer together than this belong to one working session
-ACTIVE     = 90 * 60    # the last commit is this recent: working right now
 thumb_fail = {}   # source address: when its download last failed, so a broken link is retried hourly, not every poll
 stamp      = lambda t: time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t))
 parse      = lambda s: int(datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp())
@@ -43,10 +42,9 @@ STATIC     = {
 	'/'          : ('index.html', 'text/html; charset=utf-8'),
 	'/fonts/writers.woff2' : ('fonts/writers.woff2', 'font/woff2'),
 	'/fonts/sprayerz.woff2': ('fonts/sprayerz.woff2', 'font/woff2'),
+	'/robots.txt': ('robots.txt', 'text/plain; charset=utf-8'),
 	'/style.css' : ('style.css',  'text/css; charset=utf-8'),
 	'/app.js'    : ('app.js',     'text/javascript; charset=utf-8'),
-	'/ticker.js' : ('ticker.js',  'text/javascript; charset=utf-8'),
-	'/projects'  : ('projects.html', 'text/html; charset=utf-8'),
 	'/hls.min.js': ('hls.min.js', 'text/javascript; charset=utf-8'),   # hls.js 1.5.13 (Apache-2.0), for Tune in on browsers without native HLS
 	'/projects.js': ('projects.js', 'text/javascript; charset=utf-8')
 }
@@ -118,7 +116,10 @@ def fetch_bytes(url: str) -> bytes:
 	'''
 
 	with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=15) as response:
-		return response.read()
+		data = response.read(LIMIT + 1)
+	if len(data) > LIMIT:
+		raise OSError(f'{url} is larger than {LIMIT:,} bytes')   # stops one huge file exhausting memory; an OSError so every caller handles it
+	return data
 
 
 def github(path: str, etag: str = '', accept: str = 'application/vnd.github+json') -> tuple:
@@ -163,7 +164,7 @@ def graphql(query: str, variables: dict) -> dict:
 
 
 async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
-	'''Serve the page and its assets, the state and now APIs, the Atom feed and cached repository icons.
+	'''Serve the page and its assets, the state and radio APIs, the Atom feed and cached images.
 
 	:param reader: client stream reader
 	:param writer: client stream writer
@@ -175,14 +176,14 @@ async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
 		headers        = {k.strip().lower(): v.strip() for k, _, v in (line.partition(':') for line in head[1:] if line)}
 		path           = target.split('?')[0]
 		status, kind, body, extra = 404, 'text/plain', b'not found', {}
-		share = {'Access-Control-Allow-Origin': '*'}   # the ticker and feed are meant to be used from other sites
+		share = {'Access-Control-Allow-Origin': '*'}   # the feed and radio status are meant to be used from other sites
 
 		if method not in ('GET', 'HEAD'):
 			status, body = 405, b'method not allowed'
 		elif path in STATIC:
 			name, kind   = STATIC[path]
 			status, body = 200, (ROOT / 'static' / name).read_bytes()
-			extra        = {'Cache-Control': 'no-cache'} | (share if name == 'ticker.js' else {})
+			extra        = {'Cache-Control': 'no-cache'}
 		elif path == '/api/state':
 			if headers.get('if-none-match') == served['etag']:
 				status, body = 304, b''
@@ -191,15 +192,9 @@ async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
 				body         = served['gzip'] if 'gzip' in headers.get('accept-encoding', '') else served['body']
 				extra        = {'Content-Encoding': 'gzip'} if body is served['gzip'] else {}
 			extra |= {'ETag': served['etag'], 'Cache-Control': 'no-cache'}
-		elif path == '/api/now':
-			status, kind, body = 200, 'application/json', json.dumps(now()).encode()
-			extra = share | {'Cache-Control': 'max-age=30'}
 		elif path == '/api/radio':
 			status, kind, body = 200, 'application/json', json.dumps(radio).encode()
 			extra = share | {'Cache-Control': 'max-age=10'}
-		elif path == '/api/projects':
-			status, kind, body = 200, 'application/json', json.dumps(projects()).encode()
-			extra = {'Cache-Control': 'max-age=300'}
 		elif path == '/feed.xml':
 			status, kind, body = 200, 'application/atom+xml; charset=utf-8', served['feed']
 			extra = share | {'Cache-Control': 'max-age=300'}
@@ -328,23 +323,6 @@ def notes(text: str) -> str:
 	return re.sub(r'\s+', ' ', text).strip()[:280]
 
 
-def now() -> dict:
-	'''What I am working on at this moment, for the ticker and anyone else who asks.'''
-
-	repos   = public_repos()
-	commits = sorted((c for c in state['commits'].values() if c['repo'] in repos), key=lambda c: c['t'], reverse=True)
-	info    = {'user': config['user'], 'active': False, 'repo': '', 'url': '', 'message': '', 'commit': '', 't': 0, 'ago': 0, 'session': {'start': 0, 'commits': 0}}
-	if not commits:
-		return info
-	last = commits[0]
-	info.update(repo=last['repo'], url=repos[last['repo']]['url'], message=last['msg'], commit=f'{repos[last["repo"]]["url"]}/commit/{last["sha"]}', t=last['t'], ago=int(time.time() - last['t']), active=time.time() - last['t'] < ACTIVE)
-	start, count = last['t'], 1
-	for c in commits[1:]:
-		if start - c['t'] > SESSION:
-			break
-		start, count = c['t'], count + 1
-	info['session'] = {'start': start, 'commits': count}
-	return info
 
 
 async def poll():
@@ -386,19 +364,6 @@ async def poll_radio():
 		await asyncio.sleep(15)
 
 
-def projects() -> dict:
-	'''The public projects list, with icons and last activity filled in from the matching public repository.'''
-
-	data  = json.loads(Path(config['projects']).read_text())
-	repos = public_repos()
-	last  = {}
-	for c in state['commits'].values():
-		if c['repo'] in repos and c['t'] > last.get(c['repo'], 0):
-			last[c['repo']] = c['t']
-	for p in data['projects']:
-		name = p.get('repo') if p.get('repo') in repos else ''   # never link a repository that is not public
-		p.update(repo=name, repo_url=repos[name]['url'] if name else '', icon=f'icons/{name}' if name in state['icons'] else '', language=repos[name]['language'] if name else '', updated=last.get(name, 0))
-	return data
 
 
 def public_repos() -> dict:
